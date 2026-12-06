@@ -501,7 +501,7 @@ function vTracker(rows,p){
    <select data-f="type">${opt(TYPES,S.f.type,'All types')}</select>
    <select data-f="hrbp">${opt(u('hrbp'),S.f.hrbp,'All HRBPs')}</select>
    <span class="note">${t.length} of ${rows.length} requisitions</span>
-   ${perm().admin?'<button class="pri" data-act="add" style="margin-left:auto">+ Add requisition</button>':''}</div>
+   ${perm().admin?'<button class="pri" data-act="add" style="margin-left:auto">+ Add new joiner</button>':''}</div>
   <div class="tw" style="max-height:620px"><table><thead><tr><th>#</th><th class="l">Role</th><th class="l">Department</th><th class="l">Location</th><th class="l">Type</th><th class="l">Emp.</th><th class="l">Month</th><th class="l">Status</th><th class="l">HRBP</th><th>Raised</th><th>DOJ</th>${p.money?'<th>Approved</th><th>Actual</th><th>Δ</th>':''}${perm().admin?'<th></th>':''}</tr></thead><tbody>
   ${t.map(r=>{const c=cls(r),d=c.joined&&r.approved!=null?r.approved-cost(r):null;
    return `<tr><td>${r.sl??''}</td><td class="l">${esc(r.role)}</td><td class="l">${esc(r.dept)}</td><td class="l">${esc(r.loc)}</td><td class="l">${esc((r.type||'').trim())}</td><td class="l">${esc(r.emp)}</td><td class="l">${esc(r.month)}</td><td class="l">${stBadge(r)}</td><td class="l">${esc(r.hrbp)}</td><td>${fdate(r.raised)}</td><td>${fdate(r.doj)}</td>
@@ -588,18 +588,26 @@ function parseSheet(ws){
 function confirmBox(msg,ok){S.modalOpen=true;$('modal').innerHTML=`<div class="modal"><div class="box"><p style="margin-top:0">${esc(msg)}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button data-act="mcancel">Cancel</button><button class="pri" data-act="mok">Confirm</button></div></div></div>`;S.okFn=ok}
 function closeModal(){S.modalOpen=false;$('modal').innerHTML='';render()}
 function editBox(id){
-  const r=id?S.rows.find(x=>x.id==id):{id:Math.max(0,...S.rows.map(x=>x.id))+1,sl:null,type:'New',emp:'Onroll',status:'Sourcing'};
-  const o=(arr,cur)=>arr.map(x=>`<option ${String(cur||'').trim()===x?'selected':''}>${esc(x)}</option>`).join('');
-  const t=(k,l,ty='text')=>`<label>${l}<input type="${ty}" data-k="${k}" value="${esc(ty==='date'?toInput(r[k]):r[k]??'')}"></label>`;
+  const nid=Math.max(0,...S.rows.map(x=>x.id))+1,nsl=Math.max(0,...S.rows.map(x=>x.sl||0))+1;
+  const r=id?S.rows.find(x=>x.id==id):{id:nid,sl:nsl,type:'New',emp:'Onroll',status:'Joined',month:''};
+  const uniq=k=>[...new Set(S.rows.map(x=>(x[k]||'').toString().trim()).filter(Boolean))].sort();
+  const opts=(arr,cur)=>{const c=String(cur||'').trim(),a=c&&!arr.includes(c)?[...arr,c]:arr;return '<option value="">Select…</option>'+a.map(x=>`<option ${c===x?'selected':''}>${esc(x)}</option>`).join('')};
+  const sel=(k,l,arr,other)=>`<label>${l}<select data-k="${k}" ${other?'data-other="1"':''}>${opts(arr,r[k])}${other?'<option value="__new">➕ Add new…</option>':''}</select>${other?`<input type="text" data-new="${k}" placeholder="Type new ${l.toLowerCase()}" style="display:none;margin-top:6px">`:''}</label>`;
+  const t=(k,l,ty)=>`<label>${l}<input type="${ty}" data-k="${k}" value="${esc(ty==='date'?toInput(r[k]):r[k]??'')}"></label>`;
   S.modalOpen=true;S.editing=r;S.isNew=!id;
-  $('modal').innerHTML=`<div class="modal"><div class="box"><h2 style="margin-top:0">${id?'Edit':'Add'} requisition</h2><div class="fg">
-   ${t('role','Role')}${t('dept','Department')}${t('loc','Location')}${t('month','Month (Apr…Mar)')}
-   <label>Type<select data-k="type">${o(TYPES,r.type)}</select></label><label>Employment<select data-k="emp">${o(['Onroll','Offroll'],r.emp)}</select></label>
-   <label>Status<select data-k="status">${o(STATUSES,r.status)}</select></label>${t('gender','Gender')}
-   ${t('hrbp','HRBP')}<span></span>${t('raised','Req raised','date')}${t('offered','Offered date','date')}${t('doj','Date of joining','date')}<span></span>
-   ${t('approved','Approved budget','number')}<span></span>${t('actual','Actual CTC','number')}</div>
-   <div style="display:flex;gap:8px;justify-content:space-between;margin-top:14px"><span>${id?'<button class="dng" data-act="del">Delete</button>':''}</span><span style="display:flex;gap:8px"><button data-act="mcancel">Cancel</button><button class="pri" data-act="msave">Save</button></span></div></div></div>`}
+  $('modal').innerHTML=`<div class="modal"><div class="box"><h2 style="margin-top:0">${id?'Edit requisition':'Add new joiner'}</h2>
+   <p class="note" style="margin-top:-6px">Pick from the lists, or choose “Add new…” to type a new value. Month fills in from the requisition date.</p><div class="fg">
+   ${sel('role','Role',uniq('role'),1)}${sel('dept','Department',uniq('dept'),1)}
+   ${sel('loc','Location',uniq('loc'),1)}${sel('hrbp','HRBP',uniq('hrbp'),1)}
+   ${sel('type','Type',TYPES)}${sel('emp','Employment',['Onroll','Offroll'])}
+   ${sel('gender','Gender',['M','F'])}${sel('status','Status',STATUSES)}
+   ${t('raised','Requisition raised','date')}${sel('month','Month',MONTHS)}
+   ${t('offered','Offered date','date')}${t('doj','Date of joining','date')}
+   ${t('approved','Approved budget (₹ per year)','number')}${t('actual','Actual CTC (₹ per year)','number')}</div>
+   <div class="note" id="mval" style="color:var(--red);min-height:18px;margin-top:8px"></div>
+   <div style="display:flex;gap:8px;justify-content:space-between;margin-top:6px"><span>${id?'<button class="dng" data-act="del">Delete</button>':''}</span><span style="display:flex;gap:8px"><button data-act="mcancel">Cancel</button><button class="pri" data-act="msave">${id?'Save changes':'Add to tracker'}</button></span></div></div></div>`}
 function collect(){const r={...S.editing};document.querySelectorAll('#modal [data-k]').forEach(e=>{const k=e.dataset.k;let v=e.value;
+  if(v==='__new'){const n=document.querySelector('#modal [data-new="'+k+'"]');v=n?n.value:''}
   if(['raised','offered','doj'].includes(k))v=fromInput(v);else if(['approved','revised','actual'].includes(k))v=v===''?null:Number(v);else v=v.trim();r[k]=v});return r}
 
 /* ---------- events ---------- */
@@ -609,7 +617,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='mok'){const f=S.okFn;closeModal();f&&f()}
   else if(a==='edit')editBox(b.dataset.id);
   else if(a==='add')editBox(null);
-  else if(a==='msave'){const r=collect();const rows=S.isNew?[...S.rows,r]:S.rows.map(x=>x.id==r.id?r:x);S.modalOpen=false;$('modal').innerHTML='';save(rows)}
+  else if(a==='msave'){const r=collect();if(!r.role||!r.dept){const m=$('mval');if(m)m.textContent='Please choose a role and a department.';return}
+    const rows=S.isNew?[...S.rows,r]:S.rows.map(x=>x.id==r.id?r:x);S.modalOpen=false;$('modal').innerHTML='';save(rows)}
   else if(a==='del'){const id=S.editing.id;confirmBox('Delete this requisition? This cannot be undone.',()=>save(S.rows.filter(x=>x.id!=id)))}
   else if(a==='revoke'){revoke(b.dataset.id)}
   else if(a==='signout'){sb.auth.signOut()}
@@ -618,6 +627,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='pick'){pick={id:b.dataset.id,name:b.dataset.name};$('psmsg').textContent='Selected: '+(pick.name||pick.id);$('grant').disabled=false}
 });
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.k&&t.closest('#modal')){
+    if(t.dataset.other){const n=document.querySelector('#modal [data-new="'+t.dataset.k+'"]');if(n){n.style.display=t.value==='__new'?'block':'none';if(t.value==='__new')n.focus()}}
+    if(t.dataset.k==='raised'&&t.value){const d=serialToDate(fromInput(t.value)),m=document.querySelector('#modal [data-k="month"]');if(d&&m)m.value=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]}
+    return}
   if(t.dataset.f){S.f[t.dataset.f]=t.value;render()}
   else if(t.dataset.act==='group'){S.groupBy=t.value;render()}
   else if(t.dataset.act==='viewas'){const v=t.value;if(!v)S.viewAs=null;else{const[r,n]=v.split(':');S.viewAs={role:r,name:n||'',dept:''}}render()}
