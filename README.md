@@ -8,6 +8,7 @@ with role-based access for Recruiters, HRBPs and Business Heads. Data lives in S
 - `supabase/schema.sql` – tables (`hr_planner_*`), Row Level Security, recruiter pipeline view
 - `supabase/seed.sql` – 230 requisitions from the Excel sheet
 - `supabase/access.example.sql` – how to grant roles
+- `supabase/public_read.sql` – opens read-only public access (no sign-in)
 - `web/` – static dashboard (no build step): `index.html` + `config.js`
 
 ## Setup
@@ -17,15 +18,10 @@ with role-based access for Recruiters, HRBPs and Business Heads. Data lives in S
 3. Edit `web/config.js` with your project URL and **publishable** key.
 4. Serve `web/` with any static host (GitHub Pages, Netlify, or `npx serve web`).
 
-## Access model (enforced by the database, not the page)
-| Role | Sees |
-|---|---|
-| admin | everything, can edit rows and manage access |
-| bh (Business Head) | all requisitions, or one department |
-| hrbp | only requisitions where HRBP = their name |
-| recruiter | pipeline via `hr_planner_pipeline`, no budget columns |
-
-Everyone else, including anonymous visitors, gets nothing.
+## Access model
+The data is **public and read-only**: anyone with the project URL and publishable key can read `hr_planner_requisitions` (including budget columns) with no sign-in. Writes are admin-only, enforced by Row Level Security, and `hr_planner_access` stays private.
+The dashboard shows everything to visitors; an admin can use "Admin sign in" to edit rows or upload a new Excel file.
+To make the data private again, drop the `hr_planner_req_public` policy and `revoke select ... from anon` (see `supabase/public_read.sql`); the earlier role-based policies then apply (admin, bh, hrbp, recruiter).
 
 ## Definitions
 - **Plan** = AOP positions (New, Replacement, EEdge transfers); **Out of AOP** is tracked separately.
