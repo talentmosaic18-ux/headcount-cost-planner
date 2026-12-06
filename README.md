@@ -11,6 +11,11 @@ with role-based access for Recruiters, HRBPs and Business Heads. Data lives in S
 - `supabase/public_read.sql` – opens read-only public access (no sign-in)
 - `web/` – static dashboard (no build step): `index.html` + `config.js`
 
+## Deploy on Vercel (no keys to upload)
+Import the repo in Vercel, leave Framework as "Other", and deploy. `vercel.json` serves the `web/` folder with no build step.
+The page only needs the Supabase URL and the **publishable** key, which are public by design and already set in `web/config.js` (and as a fallback in `web/index.html`), so there are no environment variables to add.
+Never put the secret key or any token in this repo or in Vercel for this app.
+
 ## Setup
 1. Run `supabase/schema.sql`, then `supabase/seed.sql` in the Supabase SQL editor.
 2. Create users in Supabase → Authentication → Users, then add them with `supabase/access.example.sql`
