@@ -367,13 +367,12 @@ function vPlan(rows,p){const g=groupRows(rows,S.groupBy);
 function vBudget(rows,p){const g=groupRows(rows,S.groupBy);
   const T=agg(rows);
   const row=(k,a,cl)=>`<tr class="${cl||''}"><td class="l">${esc(k)}</td><td>${inr(a.approved)}</td><td>${inr(a.frozenAmt)}</td><td>${inr(a.netAppr)}</td><td>${inr(a.utilised)}</td>
-   <td><div class="pct">${pc(a.utilised,a.netAppr)}% ${bar([[a.utilised,C.blue]],a.netAppr)}</div></td><td>${inr(a.pipe)}</td><td>${inr(a.holdAmt)}</td><td>${inr(a.projected)}</td>
-   <td class="${a.hireSave>=0?'pos':'neg'}">${inr(a.hireSave)}</td><td class="${a.outSpend>0?'neg':''}">${inr(a.outSpend)}</td></tr>`;
-  return groupSel()+`<p class="note">All figures are annual CTC. <b>Utilised</b> = actual CTC of joined AOP hires. <b>Projected</b> = utilised + approved value of open and on-hold positions. Out-of-AOP spend is outside the approved budget.</p>
+   <td><div class="pct">${pc(a.utilised,a.netAppr)}% ${bar([[a.utilised,C.blue]],a.netAppr)}</div></td></tr>`;
+  return groupSel()+`<p class="note">All figures are annual CTC. <b>Net approved</b> = approved minus frozen positions. <b>Utilised</b> = actual CTC of joined AOP hires.</p>
   <h2 style="margin-top:6px">Where the approved budget stands</h2>
   <div class="card"><div class="legend"><span><b style="background:var(--blue)"></b>Joined (approved value)</span><span><b style="background:var(--teal)"></b>Open pipeline</span><span><b style="background:var(--amber)"></b>On hold</span><span><b style="background:var(--gray)"></b>Frozen (saved)</span></div>
   ${g.map(x=>`<div style="display:grid;grid-template-columns:140px 1fr 90px;gap:10px;align-items:center;margin:8px 0"><span>${esc(x.k)}</span>${bar([[x.a.apprJoined,C.blue,'Joined'],[x.a.pipe,C.teal,'Pipeline'],[x.a.holdAmt,C.amber,'On hold'],[x.a.frozenAmt,C.gray,'Frozen']],x.a.approved)}<span style="text-align:right">${inr(x.a.approved)}</span></div>`).join('')}</div>
-  <h2>Approved vs utilised</h2><div class="tw"><table><thead><tr><th>${GROUPS[S.groupBy]}</th><th>Approved</th><th>Frozen (saved)</th><th>Net approved</th><th>Utilised</th><th>Utilisation</th><th>Open pipeline</th><th>On hold</th><th>Projected</th><th>Saved on hires</th><th>Out-of-AOP spend</th></tr></thead>
+  <h2>Approved vs utilised</h2><div class="tw"><table><thead><tr><th>${GROUPS[S.groupBy]}</th><th>Approved</th><th>Frozen (saved)</th><th>Net approved</th><th>Utilised</th><th>Utilisation</th></tr></thead>
   <tbody>${g.map(x=>row(x.k,x.a)).join('')}${row('Total',T,'tot')}</tbody></table></div>`}
 
 function vFreeze(rows,p){const g=groupRows(rows,S.groupBy),T=agg(rows);
