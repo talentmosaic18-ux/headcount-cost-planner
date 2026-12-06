@@ -84,7 +84,11 @@ tbody tr:last-child td{border-bottom:0}
 <div id="modal"></div>
 
 <script>
-const CFG = window.PLANNER_CONFIG || {};
+const CFG = window.PLANNER_CONFIG || {
+  // Fallback so the page works even if config.js is missing. Public values only (publishable key is safe in the browser).
+  url: "https://dzkqrzufeotvsumlzrih.supabase.co",
+  key: "sb_publishable_l1G8oezAs-Gdrv4i-rg0Og_Z_w5IOOP"
+};
 const MONTHS=['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
 const STATUSES=['Joined','Offered','Interview stage','Sourcing','Yet to offer','On Hold','Position not hiring'];
 const TYPES=['New','Replacement','EEdge to TVSTS','Out of AOP','Out of AOP - Not approved'];
