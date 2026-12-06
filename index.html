@@ -343,6 +343,10 @@ async function save(rows){
     if(dels.length){const {error}=await sb.from('hr_planner_requisitions').delete().in('id',dels);if(error)throw error}
     S.msg='';S.updatedAt=Date.now();render()
   }catch(e){S.msg='Save failed: '+(e.message||e);await loadAll()}}
+async function addJoiner(r){const row=toDb(r);delete row.id;
+  const {error}=await sb.from('hr_planner_requisitions').insert(row);
+  if(error){S.msg='Could not add the joiner: '+error.message;render();return}
+  S.msg='';await loadAll()}
 async function grant(email,role,sc){
   const row={email:email.trim().toLowerCase(),role,name:role==='hrbp'?sc:null,dept:role==='bh'?(sc||null):null};
   const {error}=await sb.from('hr_planner_access').upsert(row);if(error)S.msg='Could not save access: '+error.message;await loadAll()}
@@ -501,7 +505,7 @@ function vTracker(rows,p){
    <select data-f="type">${opt(TYPES,S.f.type,'All types')}</select>
    <select data-f="hrbp">${opt(u('hrbp'),S.f.hrbp,'All HRBPs')}</select>
    <span class="note">${t.length} of ${rows.length} requisitions</span>
-   ${perm().admin?'<button class="pri" data-act="add" style="margin-left:auto">+ Add new joiner</button>':''}</div>
+   <button class="pri" data-act="add" style="margin-left:auto">+ Add new joiner</button></div>
   <div class="tw" style="max-height:620px"><table><thead><tr><th>#</th><th class="l">Role</th><th class="l">Department</th><th class="l">Location</th><th class="l">Type</th><th class="l">Emp.</th><th class="l">Month</th><th class="l">Status</th><th class="l">HRBP</th><th>Raised</th><th>DOJ</th>${p.money?'<th>Approved</th><th>Actual</th><th>Δ</th>':''}${perm().admin?'<th></th>':''}</tr></thead><tbody>
   ${t.map(r=>{const c=cls(r),d=c.joined&&r.approved!=null?r.approved-cost(r):null;
    return `<tr><td>${r.sl??''}</td><td class="l">${esc(r.role)}</td><td class="l">${esc(r.dept)}</td><td class="l">${esc(r.loc)}</td><td class="l">${esc((r.type||'').trim())}</td><td class="l">${esc(r.emp)}</td><td class="l">${esc(r.month)}</td><td class="l">${stBadge(r)}</td><td class="l">${esc(r.hrbp)}</td><td>${fdate(r.raised)}</td><td>${fdate(r.doj)}</td>
@@ -538,7 +542,7 @@ function render(){
   if(p)who=`<span class="badge">${esc(ROLE_LABEL[p.role])}${p.e.name?' · '+esc(p.e.name):p.e.dept?' · '+esc(p.e.dept):''}</span>`;
   let vs='';
   if(S.owner)vs=`<select data-act="viewas" title="Preview what a role sees"><option value="">View as: myself (admin)</option>${['bh','hrbp','recruiter'].map(r=>`<option value="${r}" ${S.viewAs?.role===r&&!S.viewAs.name&&!S.viewAs.dept?'selected':''}>${ROLE_LABEL[r]}</option>`).join('')}${[...new Set(S.rows.map(r=>r.hrbp).filter(Boolean))].map(n=>`<option value="hrbp:${esc(n)}" ${S.viewAs?.role==='hrbp'&&S.viewAs.name===n?'selected':''}>HRBP · ${esc(n)}</option>`).join('')}</select>`;
-  hdr.innerHTML=`${vs}<button data-act="theme" title="Light / dark">◐</button>${S.session?'<button data-act="signout">Sign out</button>':'<button data-act="showlogin">Admin sign in</button>'}${who}${live}<span class="badge">👁 View only</span>`;
+  hdr.innerHTML=`${vs}<button data-act="theme" title="Light / dark">◐</button>${S.session?'<button data-act="signout">Sign out</button>':''}${who}${live}<span class="badge">👁 View only</span>`;
   $('sub').textContent='FY plan · '+(S.updatedAt?'updated '+new Date(S.updatedAt).toLocaleString():'view-only for HR, Finance and business leaders');
   const main=$('main'),nav=$('nav');
   if(!S.session&&sb&&S.showLogin){signInView();return}
@@ -618,6 +622,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='edit')editBox(b.dataset.id);
   else if(a==='add')editBox(null);
   else if(a==='msave'){const r=collect();if(!r.role||!r.dept){const m=$('mval');if(m)m.textContent='Please choose a role and a department.';return}
+    if(S.isNew){S.modalOpen=false;$('modal').innerHTML='';addJoiner(r);return}
     const rows=S.isNew?[...S.rows,r]:S.rows.map(x=>x.id==r.id?r:x);S.modalOpen=false;$('modal').innerHTML='';save(rows)}
   else if(a==='del'){const id=S.editing.id;confirmBox('Delete this requisition? This cannot be undone.',()=>save(S.rows.filter(x=>x.id!=id)))}
   else if(a==='revoke'){revoke(b.dataset.id)}
