@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Headcount &amp; Cost Planner</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root{
+  --bg:#f5f6f8;--card:#fff;--ink:#1c2230;--mut:#667085;--line:#e4e7ec;--soft:#f0f2f5;
+  --blue:#2a6fdb;--teal:#1b9e8a;--amber:#d99a00;--gray:#98a2b3;--red:#d4453b;--green:#1f9d55;
+  --accent:#1f3a8a;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b2029;--ink:#e8ebf0;--mut:#98a2b3;--line:#2b3340;--soft:#232a36;--accent:#8fb0ff;--blue:#5b97f5;--teal:#38c2ab;--amber:#f0b429;--gray:#6b7587}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:18px;margin:0}
+.sub{color:var(--mut);font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;background:var(--soft)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.dot.off{background:var(--gray)}
+nav{display:flex;gap:4px;padding:0 24px;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto}
+nav a{padding:11px 14px;color:var(--mut);text-decoration:none;font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
+nav a.on{color:var(--accent);border-color:var(--accent)}
+main{padding:20px 24px;max-width:1400px;margin:0 auto}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi .l{color:var(--mut);font-size:12px}
+.kpi .v{font-size:24px;font-weight:650;margin-top:2px}
+.kpi .n{color:var(--mut);font-size:12px;margin-top:2px}
+h2{font-size:15px;margin:22px 0 8px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px}
+select,input,button{font:inherit;color:var(--ink)}
+select,input[type=text],input[type=number],input[type=date]{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:6px 9px}
+button{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:6px 12px;cursor:pointer}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media (prefers-color-scheme:dark){button.pri{color:#10131a}}
+button.dng{color:var(--red)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+th{background:var(--soft);font-weight:600;color:var(--mut);font-size:12px;position:sticky;top:0}
+tr.tot td{font-weight:650;background:var(--soft)}
+tbody tr:last-child td{border-bottom:0}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--soft);min-width:90px}
+.bar i{display:block;height:100%}
+.pct{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.pct .bar{width:90px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut);margin:6px 0}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.st{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;background:var(--soft)}
+.st.Joined{background:#dcf5e6;color:#16743f}.st.Frozen{background:#e6e9ef;color:#475467}.st.Hold{background:#fdf0c9;color:#8a6100}.st.Open{background:#dbe8fd;color:#1a4fa8}
+.ins li{margin:4px 0}
+.empty{padding:50px 20px;text-align:center;color:var(--mut)}
+.mchart{display:flex;align-items:flex-end;gap:10px;height:170px;padding:8px 4px 0;overflow-x:auto}
+.mc{flex:1;min-width:46px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.mc .bars{display:flex;align-items:flex-end;gap:3px;height:130px}
+.mc .bars i{width:14px;border-radius:3px 3px 0 0;display:block}
+.mc small{color:var(--mut);font-size:11px}
+.mc em{font-style:normal;font-size:10px;color:var(--mut)}
+.modal{position:fixed;inset:0;background:rgba(10,14,24,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal .box{background:var(--card);border-radius:12px;padding:18px;max-width:640px;width:100%;max-height:90vh;overflow:auto}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+.fg input,.fg select{width:100%}
+.note{font-size:12px;color:var(--mut)}
+.warn{background:#fff6dd;border:1px solid #f0d58a;color:#6b4e00;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:13px}
+@media (prefers-color-scheme:dark){.warn{background:#3a3114;border-color:#6b5a1f;color:#f3dc92}.st.Joined{background:#173a28;color:#7fe0a8}.st.Frozen{background:#2b3340;color:#c0c8d6}.st.Hold{background:#3a3114;color:#f0d27a}.st.Open{background:#1b2c4d;color:#a9c6fb}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Headcount & Cost Planner</h1><div class="sub" id="sub">FY plan · view-only for HR, Finance and business leaders</div></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap" id="hdr"></div>
+</header>
+<nav id="nav"></nav>
+<main id="main"><div class="empty">Loading…</div></main>
+<div id="modal"></div>
+
+<script>
+const CFG = window.PLANNER_CONFIG || {};
+const MONTHS=['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+const STATUSES=['Joined','Offered','Interview stage','Sourcing','Yet to offer','On Hold','Position not hiring'];
+const TYPES=['New','Replacement','EEdge to TVSTS','Out of AOP','Out of AOP - Not approved'];
+const GROUPS={dept:'Department',loc:'Location',hrbp:'HRBP'};
+const ROLE_LABEL={owner:'Owner / Admin',bh:'Business Head',hrbp:'HRBP',recruiter:'Recruiter'};
+
+const S={rows:[],access:{users:{}},updatedAt:null,live:false,hasData:false,owner:false,myId:null,
+  viewAs:null,tab:'overview',groupBy:'dept',f:{q:'',dept:'',status:'',type:'',hrbp:''},db:null,user:null,saving:false,localMode:false,msg:''};
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const sum=(a,f)=>a.reduce((t,x)=>t+(f(x)||0),0);
+function inr(v){if(v==null||isNaN(v))return '—';const a=Math.abs(v),s=v<0?'-':'';if(a>=1e7)return s+'₹'+(a/1e7).toFixed(2)+' Cr';if(a>=1e5)return s+'₹'+(a/1e5).toFixed(1)+' L';return s+'₹'+Math.round(a).toLocaleString('en-IN')}
+const serialToDate=n=>n==null?null:new Date(Math.round((n-25569)*86400000));
+function fdate(n){const d=serialToDate(n);return d?d.getUTCDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]+' '+String(d.getUTCFullYear()).slice(2):''}
+const toInput=n=>{const d=serialToDate(n);return d?d.toISOString().slice(0,10):''};
+const fromInput=v=>v?Math.round(Date.parse(v+'T00:00:00Z')/86400000+25569):null;
+const pc=(a,b)=>b>0?Math.round(a/b*100):0;
+
+/* ---------- classification & aggregation ---------- */
+function cls(r){const t=(r.type||'').trim().toLowerCase(),s=(r.status||'').trim().toLowerCase();
+  return{out:t.startsWith('out of aop'),notAppr:t.includes('not approved'),frozen:s==='position not hiring',joined:s==='joined',hold:s==='on hold',
+    open:['offered','interview stage','sourcing','yet to offer'].includes(s)}}
+const cost=r=>r.actual??r.revised??r.approved??0;
+function agg(rows){
+  const o={plan:0,frozen:0,joined:0,open:0,hold:0,outRaised:0,outJoined:0,outNotAppr:0,
+    approved:0,frozenAmt:0,apprJoined:0,utilised:0,pipe:0,holdAmt:0,outSpend:0,days:[],total:rows.length};
+  for(const r of rows){const c=cls(r),a=r.approved||0;
+    if(c.out){o.outRaised++;if(c.notAppr)o.outNotAppr++;if(c.joined){o.outJoined++;o.outSpend+=cost(r)}continue}
+    o.plan++;o.approved+=a;
+    if(c.frozen){o.frozen++;o.frozenAmt+=a}
+    else if(c.joined){o.joined++;o.apprJoined+=a;o.utilised+=cost(r);if(r.raised&&r.doj)o.days.push(r.doj-r.raised)}
+    else if(c.hold){o.hold++;o.holdAmt+=a}
+    else if(c.open){o.open++;o.pipe+=a}
+  }
+  o.netPlan=o.plan-o.frozen;o.netAppr=o.approved-o.frozenAmt;o.hireSave=o.apprJoined-o.utilised;
+  o.projected=o.utilised+o.pipe+o.holdAmt;o.avgDays=o.days.length?Math.round(sum(o.days,x=>x)/o.days.length):null;
+  return o}
+function groupRows(rows,key){const m=new Map();for(const r of rows){const k=(r[key]||'—').toString().trim()||'—';if(!m.has(k))m.set(k,[]);m.get(k).push(r)}
+  return [...m.entries()].map(([k,v])=>({k,a:agg(v)})).sort((x,y)=>y.a.plan-x.a.plan)}
+
+/* ---------- access / role ---------- */
+function eff(){
+  if(S.owner){return S.viewAs?{...S.viewAs,owner:true}:{role:'owner',name:'',dept:'',owner:true}}
+  return S.me?{...S.me}:null}
+function perm(){const e=eff();if(!e)return null;return{role:e.role,money:e.role!=='recruiter',admin:S.owner&&!S.viewAs,e}}
+function scoped(){const p=perm();if(!p)return[];const e=p.e,n=(e.name||'').toLowerCase();
+  let r=S.rows;
+  if(e.role==='hrbp')r=r.filter(x=>(x.hrbp||'').toLowerCase()===n);
+  else if(e.role==='bh'&&e.dept)r=r.filter(x=>(x.dept||'')===e.dept);
+  return r}
+
+/* ---------- data layer (Supabase) ---------- */
+let sb=null,subscribed=false;
+const dser=s=>s?Math.round(Date.parse(s+'T00:00:00Z')/86400000+25569):null;
+const dstr=n=>n==null?null:(toInput(n)||null);
+const num=v=>v==null?null:Number(v);
+const fromDb=r=>({...r,raised:dser(r.raised),offered:dser(r.offered),doj:dser(r.doj),approved:num(r.approved),revised:num(r.revised),actual:num(r.actual),spoc:''});
+const toDb=r=>({id:r.id,sl:r.sl??null,role:r.role||'',gender:r.gender||null,type:r.type||null,emp:r.emp||null,loc:r.loc||null,dept:r.dept||null,month:r.month||null,raised:dstr(r.raised),offered:dstr(r.offered),doj:dstr(r.doj),status:r.status||null,hrbp:r.hrbp||null,approved:r.approved??null,revised:r.revised??null,actual:r.actual??null});
+async function loadAll(){
+  const {data:acc}=await sb.from('hr_planner_access').select('*').ilike('email',S.email).maybeSingle();
+  S.me=acc?{role:acc.role,name:acc.name||'',dept:acc.dept||''}:null;
+  S.owner=acc?.role==='admin';
+  if(!S.me){S.rows=[];S.hasData=false;S.live=true;render();return}
+  const tbl=acc.role==='recruiter'?'hr_planner_pipeline':'hr_planner_requisitions';
+  const {data,error}=await sb.from(tbl).select('*').order('id').range(0,4999);
+  if(error){S.msg='Could not load data: '+error.message}else{S.rows=data.map(fromDb);S.hasData=true;S.updatedAt=Date.now();S.msg=''}
+  if(S.owner){const {data:u}=await sb.from('hr_planner_access').select('*').order('email');S.accessList=u||[]}
+  S.live=true;render()}
+async function save(rows){
+  const old=new Map(S.rows.map(r=>[r.id,JSON.stringify(toDb(r))]));
+  const ups=rows.filter(r=>old.get(r.id)!==JSON.stringify(toDb(r))).map(toDb);
+  const keep=new Set(rows.map(r=>r.id)),dels=S.rows.filter(r=>!keep.has(r.id)).map(r=>r.id);
+  S.rows=rows;render();
+  try{
+    for(let i=0;i<ups.length;i+=200){const {error}=await sb.from('hr_planner_requisitions').upsert(ups.slice(i,i+200));if(error)throw error}
+    if(dels.length){const {error}=await sb.from('hr_planner_requisitions').delete().in('id',dels);if(error)throw error}
+    S.msg='';S.updatedAt=Date.now();render()
+  }catch(e){S.msg='Save failed: '+(e.message||e);await loadAll()}}
+async function grant(email,role,sc){
+  const row={email:email.trim().toLowerCase(),role,name:role==='hrbp'?sc:null,dept:role==='bh'?(sc||null):null};
+  const {error}=await sb.from('hr_planner_access').upsert(row);if(error)S.msg='Could not save access: '+error.message;await loadAll()}
+async function revoke(email){const {error}=await sb.from('hr_planner_access').delete().eq('email',email);if(error)S.msg=error.message;await loadAll()}
+function subscribe(){if(subscribed)return;subscribed=true;
+  sb.channel('hr-planner').on('postgres_changes',{event:'*',schema:'public',table:'hr_planner_requisitions'},()=>{clearTimeout(S.rt);S.rt=setTimeout(loadAll,400)}).subscribe();
+  setInterval(()=>{if(!S.modalOpen&&S.session)loadAll()},60000)}
+async function init(){
+  if(!CFG.url||!CFG.key){S.msg='Missing config.js: set the Supabase URL and publishable key.';render();return}
+  sb=supabase.createClient(CFG.url,CFG.key);
+  const {data:{session}}=await sb.auth.getSession();
+  S.session=session;S.email=session?.user?.email||'';
+  sb.auth.onAuthStateChange((ev,s)=>{S.session=s;S.email=s?.user?.email||'';
+    if(s&&ev==='SIGNED_IN'){loadAll();subscribe()}else if(!s){S.rows=[];S.me=null;S.owner=false;S.live=false;render()}});
+  if(session){await loadAll();subscribe()}else render()}
+function signInView(){
+  $('nav').innerHTML='';
+  $('main').innerHTML=`<div class="card" style="max-width:380px;margin:40px auto"><h2 style="margin-top:0">Sign in</h2>
+   <p class="note">View-only access for HR, Finance and business leaders. Use the login your admin created for you.</p>
+   ${S.msg?`<div class="warn">${esc(S.msg)}</div>`:''}
+   <div class="fg" style="grid-template-columns:1fr"><label>Email<input type="text" id="le" autocomplete="username"></label><label>Password<input type="password" id="lp" autocomplete="current-password" style="border:1px solid var(--line);background:var(--card);border-radius:7px;padding:6px 9px"></label></div>
+   <p><button class="pri" id="lgo">Sign in</button></p></div>`;
+  const go=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('le').value.trim(),password:$('lp').value});if(error){S.msg=error.message;signInView()}else S.msg=''};
+  $('lgo').onclick=go;$('lp').onkeydown=e=>{if(e.key==='Enter')go()}}
+
+/* ---------- UI helpers ---------- */
+function stBadge(r){const c=cls(r);const k=c.joined?'Joined':c.frozen?'Frozen':c.hold?'Hold':'Open';return `<span class="st ${k}">${esc(r.status||'—')}</span>`}
+function bar(segs,total){return `<div class="bar" role="img">${segs.map(s=>`<i style="width:${total>0?Math.max(0,s[0]/total*100):0}%;background:${s[1]}" title="${esc(s[2])}"></i>`).join('')}</div>`}
+const C={blue:'var(--blue)',teal:'var(--teal)',amber:'var(--amber)',gray:'var(--gray)'};
+const money=(v,p)=>p.money?inr(v):'•••';
+function groupSel(){return `<div class="tools"><span class="note">Group by</span><select data-act="group">${Object.entries(GROUPS).map(([k,v])=>`<option value="${k}" ${S.groupBy===k?'selected':''}>${v}</option>`).join('')}</select></div>`}
+
+/* ---------- views ---------- */
+function vOverview(rows,p){
+  const a=agg(rows),g=groupRows(rows,'dept');
+  const kp=(l,v,n)=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="n">${n||''}</div></div>`;
+  let h=`<div class="grid kpis">
+   ${kp('Planned positions (AOP)',a.plan,`${a.frozen} frozen · net plan ${a.netPlan}`)}
+   ${kp('Joined',a.joined,`${pc(a.joined,a.netPlan)}% of net plan`)}
+   ${kp('In pipeline / on hold',`${a.open} / ${a.hold}`,'open requisitions')}
+   ${kp('Avg days to join',a.avgDays??'—','requisition → DOJ')}
+   ${p.money?kp('Approved budget',inr(a.approved),'annual CTC, AOP positions')+kp('Utilised',inr(a.utilised),`${pc(a.utilised,a.netAppr)}% of net approved`)+kp('Saved by freeze',inr(a.frozenAmt),`${a.frozen} positions not hiring`)+kp('Saved on hires',inr(a.hireSave),'approved − actual CTC'):''}
+   ${kp('Out-of-AOP requests',a.outRaised,`${a.outJoined} joined · ${a.outNotAppr} not approved`)}
+  </div>`;
+  const ins=[];
+  if(p.money&&a.frozen)ins.push(`Hiring freeze has released <b>${inr(a.frozenAmt)}</b> across <b>${a.frozen}</b> positions.`);
+  if(p.money&&a.hireSave)ins.push(`Hires closed at <b>${inr(a.hireSave)}</b> ${a.hireSave>=0?'below':'above'} approved CTC.`);
+  if(p.money&&a.outSpend)ins.push(`Out-of-AOP joiners add <b>${inr(a.outSpend)}</b> of unbudgeted annual cost (${a.outJoined} people).`);
+  if(a.hold)ins.push(`<b>${a.hold}</b> positions are on hold${p.money?` (worth ${inr(a.holdAmt)}) — candidates for freeze or release`:''}.`);
+  const top=[...g].sort((x,y)=>(pc(y.a.joined,y.a.netPlan))-(pc(x.a.joined,x.a.netPlan)));
+  if(top.length>1)ins.push(`Fill rate ranges from <b>${pc(top.at(-1).a.joined,top.at(-1).a.netPlan)}%</b> (${esc(top.at(-1).k)}) to <b>${pc(top[0].a.joined,top[0].a.netPlan)}%</b> (${esc(top[0].k)}).`);
+  if(ins.length)h+=`<h2>Highlights</h2><div class="card"><ul class="ins" style="margin:0;padding-left:18px">${ins.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
+  h+=`<h2>Department snapshot</h2>`+tPlan(g,p,true);
+  h+=`<h2>Month by month</h2><div class="card">${monthly(rows)}</div>`;
+  return h}
+
+function monthly(rows){
+  const by={};for(const m of MONTHS)by[m]={r:0,j:0,f:0};
+  for(const r of rows){const c=cls(r);if(c.out||!by[r.month])continue;by[r.month].r++;if(c.joined)by[r.month].j++;if(c.frozen)by[r.month].f++}
+  const mx=Math.max(1,...MONTHS.map(m=>by[m].r));
+  return `<div class="legend"><span><b style="background:var(--gray)"></b>Planned requisitions</span><span><b style="background:var(--blue)"></b>Joined</span><span><b style="background:var(--amber)"></b>Frozen</span></div>
+  <div class="mchart">${MONTHS.map(m=>{const d=by[m];const h=v=>Math.round(v/mx*130);
+   return `<div class="mc"><div class="bars"><i style="height:${h(d.r)}px;background:var(--gray)" title="${m}: ${d.r} planned"></i><i style="height:${h(d.j)}px;background:var(--blue)" title="${m}: ${d.j} joined"></i><i style="height:${h(d.f)}px;background:var(--amber)" title="${m}: ${d.f} frozen"></i></div><small>${m}</small><em>${d.j}/${d.r}</em></div>`}).join('')}</div>
+  <div class="note">Label shows joined / planned per requisition month (Apr–Mar).</div>`}
+
+function totalRow(g){return agg(g.flatMap(x=>[]))}
+function tPlan(g,p,compact){
+  const T=g.reduce((t,x)=>{for(const k of['plan','frozen','netPlan','joined','open','hold','outRaised','outJoined'])t[k]=(t[k]||0)+x.a[k];return t},{});
+  const row=(k,a,cl)=>`<tr class="${cl||''}"><td class="l">${esc(k)}</td><td>${a.plan}</td><td>${a.frozen}</td><td>${a.netPlan}</td><td>${a.joined}</td>
+   <td><div class="pct">${pc(a.joined,a.netPlan)}% ${bar([[a.joined,C.blue],[a.open,C.teal],[a.hold,C.amber]],a.netPlan)}</div></td>
+   <td>${a.open}</td><td>${a.hold}</td><td class="${a.netPlan-a.joined>0?'neg':'pos'}">${a.netPlan-a.joined}</td><td>${a.outRaised}</td><td>${a.outJoined}</td></tr>`;
+  return `<div class="legend"><span><b style="background:var(--blue)"></b>Joined</span><span><b style="background:var(--teal)"></b>In pipeline</span><span><b style="background:var(--amber)"></b>On hold</span></div>
+  <div class="tw"><table><thead><tr><th>${GROUPS[S.groupBy]}</th><th>AOP plan</th><th>Frozen</th><th>Net plan</th><th>Actual joined</th><th>Fill vs net plan</th><th>In pipeline</th><th>On hold</th><th>Gap to plan</th><th>Out-of-AOP raised</th><th>Out-of-AOP joined</th></tr></thead>
+  <tbody>${g.map(x=>row(x.k,x.a)).join('')}${row('Total',T,'tot')}</tbody></table></div>`}
+
+function vPlan(rows,p){const g=groupRows(rows,S.groupBy);
+  return groupSel()+`<p class="note">Plan = AOP positions (New, Replacement, EEdge transfers). Net plan = plan minus frozen positions. Actual = status “Joined”. Out-of-AOP requests are shown separately.</p>`+tPlan(g,p)}
+
+function vBudget(rows,p){const g=groupRows(rows,S.groupBy);
+  const T=agg(rows);
+  const row=(k,a,cl)=>`<tr class="${cl||''}"><td class="l">${esc(k)}</td><td>${inr(a.approved)}</td><td>${inr(a.frozenAmt)}</td><td>${inr(a.netAppr)}</td><td>${inr(a.utilised)}</td>
+   <td><div class="pct">${pc(a.utilised,a.netAppr)}% ${bar([[a.utilised,C.blue]],a.netAppr)}</div></td><td>${inr(a.pipe)}</td><td>${inr(a.holdAmt)}</td><td>${inr(a.projected)}</td>
+   <td class="${a.hireSave>=0?'pos':'neg'}">${inr(a.hireSave)}</td><td class="${a.outSpend>0?'neg':''}">${inr(a.outSpend)}</td></tr>`;
+  return groupSel()+`<p class="note">All figures are annual CTC. <b>Utilised</b> = actual CTC of joined AOP hires. <b>Projected</b> = utilised + approved value of open and on-hold positions. Out-of-AOP spend is outside the approved budget.</p>
+  <h2 style="margin-top:6px">Where the approved budget stands</h2>
+  <div class="card"><div class="legend"><span><b style="background:var(--blue)"></b>Joined (approved value)</span><span><b style="background:var(--teal)"></b>Open pipeline</span><span><b style="background:var(--amber)"></b>On hold</span><span><b style="background:var(--gray)"></b>Frozen (saved)</span></div>
+  ${g.map(x=>`<div style="display:grid;grid-template-columns:140px 1fr 90px;gap:10px;align-items:center;margin:8px 0"><span>${esc(x.k)}</span>${bar([[x.a.apprJoined,C.blue,'Joined'],[x.a.pipe,C.teal,'Pipeline'],[x.a.holdAmt,C.amber,'On hold'],[x.a.frozenAmt,C.gray,'Frozen']],x.a.approved)}<span style="text-align:right">${inr(x.a.approved)}</span></div>`).join('')}</div>
+  <h2>Approved vs utilised</h2><div class="tw"><table><thead><tr><th>${GROUPS[S.groupBy]}</th><th>Approved</th><th>Frozen (saved)</th><th>Net approved</th><th>Utilised</th><th>Utilisation</th><th>Open pipeline</th><th>On hold</th><th>Projected</th><th>Saved on hires</th><th>Out-of-AOP spend</th></tr></thead>
+  <tbody>${g.map(x=>row(x.k,x.a)).join('')}${row('Total',T,'tot')}</tbody></table></div>`}
+
+function vFreeze(rows,p){const g=groupRows(rows,S.groupBy),T=agg(rows);
+  const row=(k,a,cl)=>`<tr class="${cl||''}"><td class="l">${esc(k)}</td><td>${a.plan}</td><td>${a.frozen}</td><td>${pc(a.frozen,a.plan)}%</td><td>${money(a.frozenAmt,p)}</td><td>${a.hold}</td><td>${money(a.holdAmt,p)}</td><td>${money(a.hireSave,p)}</td><td>${money(a.frozenAmt+a.hireSave,p)}</td><td>${a.outNotAppr}</td></tr>`;
+  const fr=rows.filter(r=>cls(r).frozen&&!cls(r).out).sort((a,b)=>(b.approved||0)-(a.approved||0));
+  return groupSel()+`<p class="note">Frozen = status “Position not hiring”: the approved budget is released as cost saved. On-hold positions are shown as potential further savings.</p>
+  <div class="tw"><table><thead><tr><th>${GROUPS[S.groupBy]}</th><th>AOP plan</th><th>Frozen positions</th><th>% of plan frozen</th><th>Cost saved (freeze)</th><th>On hold</th><th>On-hold value</th><th>Saved on hires</th><th>Total saved</th><th>Out-of-AOP not approved</th></tr></thead>
+  <tbody>${g.map(x=>row(x.k,x.a)).join('')}${row('Total',T,'tot')}</tbody></table></div>
+  <h2>Frozen positions</h2><div class="tw"><table><thead><tr><th>Role</th><th class="l">Department</th><th class="l">Location</th><th class="l">Month</th><th class="l">HRBP</th><th>Approved (saved)</th></tr></thead><tbody>
+  ${fr.map(r=>`<tr><td class="l">${esc(r.role)}</td><td class="l">${esc(r.dept)}</td><td class="l">${esc(r.loc)}</td><td class="l">${esc(r.month)}</td><td class="l">${esc(r.hrbp)}</td><td>${money(r.approved,p)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No frozen positions</td></tr>'}</tbody></table></div>`}
+
+function trackerRows(rows){const f=S.f,q=f.q.toLowerCase();
+  return rows.filter(r=>(!f.dept||r.dept===f.dept)&&(!f.status||(r.status||'').toLowerCase()===f.status.toLowerCase())&&(!f.type||(r.type||'').trim()===f.type)&&(!f.hrbp||r.hrbp===f.hrbp)
+   &&(!q||[r.role,r.loc,r.dept,r.spoc,r.hrbp].join(' ').toLowerCase().includes(q)))}
+function vTracker(rows,p){
+  const opt=(arr,cur,all)=>`<option value="">${all}</option>`+arr.map(x=>`<option ${cur===x?'selected':''}>${esc(x)}</option>`).join('');
+  const u=k=>[...new Set(rows.map(r=>(r[k]||'').trim()).filter(Boolean))].sort();
+  const t=trackerRows(rows);
+  return `<div class="tools"><input type="text" id="q" placeholder="Search role, location, person…" value="${esc(S.f.q)}" style="min-width:220px">
+   <select data-f="dept">${opt(u('dept'),S.f.dept,'All departments')}</select>
+   <select data-f="status">${opt(STATUSES,S.f.status,'All statuses')}</select>
+   <select data-f="type">${opt(TYPES,S.f.type,'All types')}</select>
+   <select data-f="hrbp">${opt(u('hrbp'),S.f.hrbp,'All HRBPs')}</select>
+   <span class="note">${t.length} of ${rows.length} requisitions</span>
+   ${perm().admin?'<button class="pri" data-act="add" style="margin-left:auto">+ Add requisition</button>':''}</div>
+  <div class="tw" style="max-height:620px"><table><thead><tr><th>#</th><th class="l">Role</th><th class="l">Department</th><th class="l">Location</th><th class="l">Type</th><th class="l">Emp.</th><th class="l">Month</th><th class="l">Status</th><th class="l">HRBP</th><th>Raised</th><th>DOJ</th>${p.money?'<th>Approved</th><th>Actual</th><th>Δ</th>':''}${perm().admin?'<th></th>':''}</tr></thead><tbody>
+  ${t.map(r=>{const c=cls(r),d=c.joined&&r.approved!=null?r.approved-cost(r):null;
+   return `<tr><td>${r.sl??''}</td><td class="l">${esc(r.role)}</td><td class="l">${esc(r.dept)}</td><td class="l">${esc(r.loc)}</td><td class="l">${esc((r.type||'').trim())}</td><td class="l">${esc(r.emp)}</td><td class="l">${esc(r.month)}</td><td class="l">${stBadge(r)}</td><td class="l">${esc(r.hrbp)}</td><td>${fdate(r.raised)}</td><td>${fdate(r.doj)}</td>
+   ${p.money?`<td>${inr(r.approved)}</td><td>${c.joined?inr(cost(r)):''}</td><td class="${d>0?'pos':d<0?'neg':''}">${d==null?'':inr(d)}</td>`:''}${perm().admin?`<td><button data-act="edit" data-id="${r.id}">Edit</button></td>`:''}</tr>`}).join('')||'<tr><td colspan="16" class="empty">No matching requisitions</td></tr>'}</tbody></table></div>`}
+
+function vAdmin(){
+  const vals=k=>[...new Set(S.rows.map(r=>(r[k]||'').trim()).filter(Boolean))].sort();
+  const users=S.accessList||[];
+  return `<h2 style="margin-top:0">Data source</h2><div class="card">
+   <p style="margin-top:0">${S.rows.length} requisitions stored in Supabase. Every viewer sees changes within a minute (instantly where realtime is on).</p>
+   <p class="note">Edit single rows from the <b>Tracker</b> tab, or replace everything by uploading an updated Excel file (same columns as the original sheet).</p>
+   <input type="file" id="xl" accept=".xlsx,.xls,.csv"> <span class="note" id="xlmsg"></span></div>
+  <h2>Who can see what</h2><div class="card">
+   <p class="note" style="margin-top:0">Create the person under Supabase → Authentication → Users first, then add their email here. Access is enforced in the database. <b>Business Head</b>: all (or one department). <b>HRBP</b>: only their own requisitions. <b>Recruiter</b>: the pipeline without budget figures. <b>Admin</b>: full edit.</p>
+   <div class="tw"><table><thead><tr><th class="l">Email</th><th class="l">Role</th><th class="l">Scope</th><th></th></tr></thead><tbody>
+   ${users.map(u=>`<tr><td class="l">${esc(u.email)}</td><td class="l">${esc(ROLE_LABEL[u.role==='admin'?'owner':u.role]||u.role)}</td><td class="l">${esc(u.name||u.dept||'All')}</td><td>${u.role==='admin'?'':`<button class="dng" data-act="revoke" data-id="${esc(u.email)}">Remove</button>`}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">No access rows</td></tr>'}</tbody></table></div>
+   <div class="tools"><input type="text" id="ge" placeholder="colleague@company.com" style="min-width:240px"><select id="grole"><option value="bh">Business Head</option><option value="hrbp">HRBP</option><option value="recruiter">Recruiter</option></select>
+    <select id="gscope"></select><button class="pri" id="grant">Grant access</button></div></div>
+  <script type="application/json" id="lists">${JSON.stringify({dept:vals('dept'),hrbp:vals('hrbp')}).replace(/</g,'\\u003c')}<\/script>`}
+
+/* ---------- render ---------- */
+const TABS=[['overview','Overview'],['plan','Plan vs Actual'],['budget','Budget'],['freeze','Hiring Freeze'],['tracker','Tracker'],['admin','Admin']];
+function render(){
+  const p=perm(),hdr=$('hdr');
+  if(S.modalOpen)return;
+  const live=S.live?'<span class="badge"><span class="dot"></span>Live</span>':`<span class="badge"><span class="dot off"></span>${S.localMode?'Preview data':'Connecting'}</span>`;
+  let who='';
+  if(p)who=`<span class="badge">${esc(ROLE_LABEL[p.role])}${p.e.name?' · '+esc(p.e.name):p.e.dept?' · '+esc(p.e.dept):''}</span>`;
+  let vs='';
+  if(S.owner)vs=`<select data-act="viewas" title="Preview what a role sees"><option value="">View as: myself (admin)</option>${['bh','hrbp','recruiter'].map(r=>`<option value="${r}" ${S.viewAs?.role===r&&!S.viewAs.name&&!S.viewAs.dept?'selected':''}>${ROLE_LABEL[r]}</option>`).join('')}${[...new Set(S.rows.map(r=>r.hrbp).filter(Boolean))].map(n=>`<option value="hrbp:${esc(n)}" ${S.viewAs?.role==='hrbp'&&S.viewAs.name===n?'selected':''}>HRBP · ${esc(n)}</option>`).join('')}</select>`;
+  hdr.innerHTML=`${vs}${S.session?'<button data-act="signout">Sign out</button>':''}${who}${live}<span class="badge">👁 View only</span>`;
+  $('sub').textContent='FY plan · '+(S.updatedAt?'updated '+new Date(S.updatedAt).toLocaleString():'view-only for HR, Finance and business leaders');
+  const main=$('main'),nav=$('nav');
+  if(!S.session&&sb){signInView();return}
+  if(!sb){nav.innerHTML='';main.innerHTML=`<div class="empty">${esc(S.msg||"Loading…")}</div>`;return}
+  if(!p){nav.innerHTML='';main.innerHTML=`<div class="empty"><h2>No access yet</h2>Your login hasn’t been given a role (Recruiter, HRBP or Business Head).<br>Ask the planner owner to grant you view access.</div>`;return}
+  let tabs=TABS.filter(([k])=>k!=='admin'||p.admin).filter(([k])=>!(p.role==='recruiter'&&k==='budget'));
+  if(!tabs.find(t=>t[0]===S.tab))S.tab='overview';
+  nav.innerHTML=tabs.map(([k,l])=>`<a href="#${k}" class="${S.tab===k?'on':''}">${l}</a>`).join('');
+  const rows=scoped();
+  const keepQ=document.activeElement?.id==='q';
+  let h=(S.localMode?'<div class="warn">Preview mode: showing the bundled data. Live sync is active once published.</div>':'')+(S.msg?`<div class="warn">${esc(S.msg)}</div>`:'');
+  if(!rows.length&&S.tab!=='admin')h+='<div class="empty">No requisitions match your access scope.</div>';
+  else h+={overview:vOverview,plan:vPlan,budget:vBudget,freeze:vFreeze,tracker:vTracker,admin:vAdmin}[S.tab](rows,p);
+  main.innerHTML=h;
+  if(keepQ){const q=$('q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
+  if(S.tab==='admin')wireAdmin();
+}
+
+/* ---------- admin wiring ---------- */
+let pick=null;
+async function wireAdmin(){
+  const L=JSON.parse($('lists').textContent);
+  const fill=()=>{const r=$('grole').value,o=r==='bh'?['',...L.dept]:r==='hrbp'?L.hrbp:[''];
+    $('gscope').innerHTML=o.map(x=>`<option value="${esc(x)}">${x||(r==='bh'?'All departments':'All requisitions')}</option>`).join('')};
+  $('grole').onchange=fill;fill();
+  $('grant').onclick=()=>{const e=$('ge').value.trim();if(!e.includes('@'))return;grant(e,$('grole').value,$('gscope').value)};
+  $('xl').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const rows=parseSheet(wb.Sheets[wb.SheetNames[0]]);
+      if(!rows.length){$('xlmsg').textContent='No rows found — check the column headers.';return}
+      confirmBox(`Replace the current ${S.rows.length} requisitions with ${rows.length} rows from “${f.name}”? All viewers will see the new data.`,()=>save(rows))}
+    catch(err){$('xlmsg').textContent='Could not read file: '+err.message}}
+}
+function parseSheet(ws){
+  const a=XLSX.utils.sheet_to_json(ws,{header:1,defval:null,raw:true});if(a.length<2)return[];
+  const seen={},map=[];
+  a[0].forEach((h,i)=>{let k=String(h||'').trim().toLowerCase();if(k==='role'){k=seen.role?'emp':'role';seen.role=1}map[i]=k});
+  const key={'sl no.':'sl',role:'role',gender:'gender',type:'type',emp:'emp',location:'loc',department:'dept',month:'month','req raised':'raised','offered date':'offered',doj:'doj',status:'status',hrbp:'hrbp','recruiting spoc':'spoc','approved budget':'approved','revised budget':'revised',actual:'actual'};
+  const numK=['sl','raised','offered','doj','approved','revised','actual'];const out=[];
+  for(const row of a.slice(1)){const r={};map.forEach((k,i)=>{const f=key[k];if(!f)return;let v=row[i];
+      if(numK.includes(f)){v=(v===null||v==='')?null:Number(v);if(Number.isNaN(v))v=null;else v=Math.round(v)}else v=v==null?'':String(v).trim();r[f]=v});
+    if(!r.role&&!r.status)continue;r.id=out.length+1;out.push(r)}
+  return out}
+
+/* ---------- modals ---------- */
+function confirmBox(msg,ok){S.modalOpen=true;$('modal').innerHTML=`<div class="modal"><div class="box"><p style="margin-top:0">${esc(msg)}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button data-act="mcancel">Cancel</button><button class="pri" data-act="mok">Confirm</button></div></div></div>`;S.okFn=ok}
+function closeModal(){S.modalOpen=false;$('modal').innerHTML='';render()}
+function editBox(id){
+  const r=id?S.rows.find(x=>x.id==id):{id:Math.max(0,...S.rows.map(x=>x.id))+1,sl:null,type:'New',emp:'Onroll',status:'Sourcing'};
+  const o=(arr,cur)=>arr.map(x=>`<option ${String(cur||'').trim()===x?'selected':''}>${esc(x)}</option>`).join('');
+  const t=(k,l,ty='text')=>`<label>${l}<input type="${ty}" data-k="${k}" value="${esc(ty==='date'?toInput(r[k]):r[k]??'')}"></label>`;
+  S.modalOpen=true;S.editing=r;S.isNew=!id;
+  $('modal').innerHTML=`<div class="modal"><div class="box"><h2 style="margin-top:0">${id?'Edit':'Add'} requisition</h2><div class="fg">
+   ${t('role','Role')}${t('dept','Department')}${t('loc','Location')}${t('month','Month (Apr…Mar)')}
+   <label>Type<select data-k="type">${o(TYPES,r.type)}</select></label><label>Employment<select data-k="emp">${o(['Onroll','Offroll'],r.emp)}</select></label>
+   <label>Status<select data-k="status">${o(STATUSES,r.status)}</select></label>${t('gender','Gender')}
+   ${t('hrbp','HRBP')}<span></span>${t('raised','Req raised','date')}${t('offered','Offered date','date')}${t('doj','Date of joining','date')}<span></span>
+   ${t('approved','Approved budget','number')}${t('revised','Revised budget','number')}${t('actual','Actual CTC','number')}</div>
+   <div style="display:flex;gap:8px;justify-content:space-between;margin-top:14px"><span>${id?'<button class="dng" data-act="del">Delete</button>':''}</span><span style="display:flex;gap:8px"><button data-act="mcancel">Cancel</button><button class="pri" data-act="msave">Save</button></span></div></div></div>`}
+function collect(){const r={...S.editing};document.querySelectorAll('#modal [data-k]').forEach(e=>{const k=e.dataset.k;let v=e.value;
+  if(['raised','offered','doj'].includes(k))v=fromInput(v);else if(['approved','revised','actual'].includes(k))v=v===''?null:Number(v);else v=v.trim();r[k]=v});return r}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT')return;const a=b.dataset.act;
+  if(a==='mcancel')closeModal();
+  else if(a==='mok'){const f=S.okFn;closeModal();f&&f()}
+  else if(a==='edit')editBox(b.dataset.id);
+  else if(a==='add')editBox(null);
+  else if(a==='msave'){const r=collect();const rows=S.isNew?[...S.rows,r]:S.rows.map(x=>x.id==r.id?r:x);S.modalOpen=false;$('modal').innerHTML='';save(rows)}
+  else if(a==='del'){const id=S.editing.id;confirmBox('Delete this requisition? This cannot be undone.',()=>save(S.rows.filter(x=>x.id!=id)))}
+  else if(a==='revoke'){revoke(b.dataset.id)}
+  else if(a==='signout'){sb.auth.signOut()}
+  else if(a==='pick'){pick={id:b.dataset.id,name:b.dataset.name};$('psmsg').textContent='Selected: '+(pick.name||pick.id);$('grant').disabled=false}
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.f){S.f[t.dataset.f]=t.value;render()}
+  else if(t.dataset.act==='group'){S.groupBy=t.value;render()}
+  else if(t.dataset.act==='viewas'){const v=t.value;if(!v)S.viewAs=null;else{const[r,n]=v.split(':');S.viewAs={role:r,name:n||'',dept:''}}render()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.f.q=e.target.value;render()}});
+function route(){const h=location.hash.slice(1);if(TABS.find(t=>t[0]===h))S.tab=h;render()}
+window.addEventListener('hashchange',route);
+route();init();
+</script>
+</body>
+</html>
