@@ -122,15 +122,83 @@ button.pri:hover{filter:brightness(1.08)}
 .ins li::marker{color:#2563eb}
 .legend{font-size:12px}
 @media (max-width:640px){header{padding:16px}main{padding:16px}nav{padding:0 12px}.kpis{grid-template-columns:repeat(2,1fr)}}
+/* ---- website layout ---- */
+html{scroll-behavior:smooth}
+.top{position:relative;overflow:hidden;background:linear-gradient(125deg,#071a45 0%,#123285 52%,#2563eb 118%);color:#fff}
+.top::before,.top::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.top::before{width:520px;height:520px;right:-140px;top:-220px;background:radial-gradient(circle,rgba(125,211,252,.35),transparent 65%)}
+.top::after{width:420px;height:420px;left:-160px;bottom:-240px;background:radial-gradient(circle,rgba(167,139,250,.30),transparent 65%)}
+.top header{background:none!important;position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:18px 28px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#38bdf8,#818cf8);display:grid;place-items:center;font-size:20px;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
+.hero{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:34px 28px 60px}
+.eyebrow{display:inline-block;font-size:12px;font-weight:650;letter-spacing:.12em;text-transform:uppercase;color:#bfdbfe;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:5px 12px;border-radius:99px}
+.hero h2{all:unset;display:block;font-size:clamp(30px,5vw,52px);line-height:1.08;font-weight:750;letter-spacing:-.03em;margin:18px 0 14px;max-width:760px}
+.hero h2 em{font-style:normal;background:linear-gradient(90deg,#7dd3fc,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:17px;line-height:1.6;color:rgba(255,255,255,.82);max-width:640px;margin:0 0 24px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.cta button{padding:11px 22px;font-size:15px;font-weight:600;border-radius:10px;cursor:pointer}
+.cta .p{background:#fff;color:#123285;border:0}
+.cta .p:hover{background:#e0ecff}
+.cta .s{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.cta .s:hover{background:rgba(255,255,255,.2)}
+.hstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:38px;max-width:900px}
+.hs{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(6px);border-radius:14px;padding:14px 16px}
+.hs b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em}
+.hs span{font-size:12px;color:rgba(255,255,255,.75);text-transform:uppercase;letter-spacing:.06em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+.feat{margin:-34px auto 0;position:relative;z-index:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.fc{--c:#2563eb;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:20px 20px 18px;box-shadow:0 12px 30px -18px rgba(16,24,40,.35)}
+.fc .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c) 16%,var(--card));margin-bottom:12px}
+.fc h3{margin:0 0 6px;font-size:16px;color:var(--c)}
+.fc p{margin:0;color:var(--mut);font-size:14px;line-height:1.55}
+.fc:nth-child(1){--c:#2563eb}.fc:nth-child(2){--c:#0d9488}.fc:nth-child(3){--c:#7c3aed}
+.sec-title{text-align:center;margin:54px auto 6px;padding:0 20px}
+.sec-title .k{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#2563eb}
+.sec-title h2{all:unset;display:block;font-size:30px;font-weight:720;letter-spacing:-.02em;margin:6px 0}
+.sec-title p{color:var(--mut);margin:0 auto 18px;max-width:560px}
+.info{max-width:1240px;margin:20px auto 0;padding:0 28px}
+.info .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.ic2{--c:#2563eb;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:18px 20px}
+.ic2 h3{margin:0 0 8px;font-size:15px;color:var(--c)}
+.ic2 ul{margin:0;padding-left:18px;color:var(--mut);font-size:13.5px;line-height:1.65}
+.ic2 b{color:var(--ink)}
+.ic2:nth-child(1){--c:#16a34a}.ic2:nth-child(2){--c:#d97706}.ic2:nth-child(3){--c:#e11d48}
+footer.site{margin-top:56px;background:linear-gradient(120deg,#071a45,#123285);color:rgba(255,255,255,.8);padding:28px}
+footer.site .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:center;font-size:13px}
+footer.site b{color:#fff}
 </style>
 </head>
 <body>
+<div class="top">
 <header>
   <div><h1>Headcount & Cost Planner</h1><div class="sub" id="sub">FY plan · view-only for HR, Finance and business leaders</div></div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap" id="hdr"></div>
 </header>
+<section class="hero">
+  <span class="eyebrow">HR &amp; Finance · FY hiring plan</span>
+  <h2>Hire with clarity. <em>Spend with confidence.</em></h2>
+  <p class="lead">One place for HR, Finance and business leaders to see where headcount stands against plan, how much of the approved budget is used, and what the hiring freeze has saved — department by department.</p>
+  <div class="cta"><button class="p" onclick="document.getElementById('dash').scrollIntoView()">Open the dashboard</button><button class="s" onclick="document.getElementById('how').scrollIntoView()">How to read it</button></div>
+  <div class="hstats" id="hstats"></div>
+</section>
+</div>
+<div class="wrap"><div class="feat">
+  <div class="fc"><div class="ic">👥</div><h3>Plan vs actual</h3><p>See planned positions, joiners, pipeline and gaps for every department, location and HRBP.</p></div>
+  <div class="fc"><div class="ic">💰</div><h3>Budget approved vs utilised</h3><p>Track approved CTC against what has been spent, committed in the pipeline, or still on hold.</p></div>
+  <div class="fc"><div class="ic">❄️</div><h3>Frozen hiring &amp; savings</h3><p>Know exactly which positions are frozen and the annual cost saved, plus what could still be released.</p></div>
+</div></div>
+<div class="sec-title" id="dash"><div class="k">Live dashboard</div><h2>The numbers, always current</h2><p>Filter by department, switch the grouping, and drill into every requisition in the tracker.</p></div>
+
 <nav id="nav"></nav>
 <main id="main"><div class="empty">Loading…</div></main>
+<div class="sec-title" id="how"><div class="k">Guide</div><h2>How to read this planner</h2><p>Plain definitions so HR and Finance mean the same thing by every number.</p></div>
+<section class="info"><div class="grid3">
+  <div class="ic2"><h3>Plan &amp; headcount</h3><ul><li><b>AOP plan</b>: New, Replacement and transfer positions in the annual plan.</li><li><b>Net plan</b>: plan minus frozen positions.</li><li><b>Actual</b>: positions with status “Joined”.</li><li><b>Out of AOP</b>: requests raised outside the plan, tracked separately.</li></ul></div>
+  <div class="ic2"><h3>Budget &amp; cost</h3><ul><li><b>Approved</b>: annual CTC approved for AOP positions.</li><li><b>Utilised</b>: actual CTC of people who joined.</li><li><b>Projected</b>: utilised plus open and on-hold positions.</li><li><b>Saved on hires</b>: approved minus actual CTC.</li></ul></div>
+  <div class="ic2"><h3>Freeze &amp; savings</h3><ul><li><b>Frozen</b>: status “Position not hiring”; the approved budget counts as saved.</li><li><b>On hold</b>: paused and a possible further saving.</li><li><b>Total saved</b>: freeze savings plus savings on hires.</li></ul></div>
+</div></section>
+<footer class="site"><div class="in"><span><b>Headcount &amp; Cost Planner</b> · built for HR, Finance and business leaders</span><span>All amounts are annual CTC in ₹ · Data is view-only</span></div></footer>
 <div id="modal"></div>
 
 <script>
@@ -351,6 +419,11 @@ function vAdmin(){
     <select id="gscope"></select><button class="pri" id="grant">Grant access</button></div></div>
   <script type="application/json" id="lists">${JSON.stringify({dept:vals('dept'),hrbp:vals('hrbp')}).replace(/</g,'\\u003c')}<\/script>`}
 
+function heroStats(rows,p){
+  const el=$('hstats');if(!el)return;if(!p||!rows.length){el.innerHTML='';return}
+  const a=agg(rows),c=(v,l)=>`<div class="hs"><b>${v}</b><span>${l}</span></div>`;
+  el.innerHTML=c(a.plan,'Planned positions')+c(a.joined,'Joined')+c(pc(a.joined,a.netPlan)+'%','Fill rate')+(p.money?c(inr(a.approved),'Approved budget')+c(inr(a.frozenAmt+a.hireSave),'Total saved'):c(a.open+a.hold,'Open requisitions'))}
+
 /* ---------- render ---------- */
 const TABS=[['overview','Overview'],['plan','Plan vs Actual'],['budget','Budget'],['freeze','Hiring Freeze'],['tracker','Tracker'],['admin','Admin']];
 function render(){
@@ -370,7 +443,7 @@ function render(){
   let tabs=TABS.filter(([k])=>k!=='admin'||p.admin).filter(([k])=>!(p.role==='recruiter'&&k==='budget'));
   if(!tabs.find(t=>t[0]===S.tab))S.tab='overview';
   nav.innerHTML=tabs.map(([k,l])=>`<a href="#${k}" class="${S.tab===k?'on':''}">${l}</a>`).join('');
-  const rows=scoped();
+  const rows=scoped();heroStats(rows,p);
   const keepQ=document.activeElement?.id==='q';
   let h=(S.localMode?'<div class="warn">Preview mode: showing the bundled data. Live sync is active once published.</div>':'')+(S.msg?`<div class="warn">${esc(S.msg)}</div>`:'');
   if(!rows.length&&S.tab!=='admin')h+='<div class="empty">No requisitions match your access scope.</div>';
