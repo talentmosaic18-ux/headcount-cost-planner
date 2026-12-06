@@ -504,7 +504,7 @@ function vTracker(rows,p){
    <select data-f="type">${opt(TYPES,S.f.type,'All types')}</select>
    <select data-f="hrbp">${opt(u('hrbp'),S.f.hrbp,'All HRBPs')}</select>
    <span class="note">${t.length} of ${rows.length} requisitions</span>
-   <button class="pri" data-act="add" style="margin-left:auto">+ Add new joiner</button></div>
+   <button class="pri" data-act="add" style="margin-left:auto">+ Add New</button></div>
   <div class="tw" style="max-height:620px"><table><thead><tr><th>#</th><th class="l">Role</th><th class="l">Department</th><th class="l">Location</th><th class="l">Type</th><th class="l">Emp.</th><th class="l">Month</th><th class="l">Status</th><th class="l">HRBP</th><th>Raised</th><th>DOJ</th>${p.money?'<th>Approved</th><th>Actual</th><th>Δ</th>':''}${perm().admin?'<th></th>':''}</tr></thead><tbody>
   ${t.map(r=>{const c=cls(r),d=c.joined&&r.approved!=null?r.approved-cost(r):null;
    return `<tr><td>${r.sl??''}</td><td class="l">${esc(r.role)}</td><td class="l">${esc(r.dept)}</td><td class="l">${esc(r.loc)}</td><td class="l">${esc((r.type||'').trim())}</td><td class="l">${esc(r.emp)}</td><td class="l">${esc(r.month)}</td><td class="l">${stBadge(r)}</td><td class="l">${esc(r.hrbp)}</td><td>${fdate(r.raised)}</td><td>${fdate(r.doj)}</td>
@@ -598,7 +598,7 @@ function editBox(id){
   const sel=(k,l,arr,other)=>`<label>${l}<select data-k="${k}" ${other?'data-other="1"':''}>${opts(arr,r[k])}${other?'<option value="__new">➕ Add new…</option>':''}</select>${other?`<input type="text" data-new="${k}" placeholder="Type new ${l.toLowerCase()}" style="display:none;margin-top:6px">`:''}</label>`;
   const t=(k,l,ty)=>`<label>${l}<input type="${ty}" data-k="${k}" value="${esc(ty==='date'?toInput(r[k]):r[k]??'')}"></label>`;
   S.modalOpen=true;S.editing=r;S.isNew=!id;
-  $('modal').innerHTML=`<div class="modal"><div class="box"><h2 style="margin-top:0">${id?'Edit requisition':'Add new joiner'}</h2>
+  $('modal').innerHTML=`<div class="modal"><div class="box"><h2 style="margin-top:0">${id?'Edit requisition':'Add New'}</h2>
    <p class="note" style="margin-top:-6px">Pick from the lists, or choose “Add new…” to type a new value. Month fills in from the requisition date.</p><div class="fg">
    ${sel('role','Role',uniq('role'),1)}${sel('dept','Department',uniq('dept'),1)}
    ${sel('loc','Location',uniq('loc'),1)}${sel('hrbp','HRBP',uniq('hrbp'),1)}
