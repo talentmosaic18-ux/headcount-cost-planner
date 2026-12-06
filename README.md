@@ -9,6 +9,7 @@ with role-based access for Recruiters, HRBPs and Business Heads. Data lives in S
 - `supabase/seed.sql` – 230 requisitions from the Excel sheet
 - `supabase/access.example.sql` – how to grant roles
 - `supabase/public_read.sql` – opens read-only public access (no sign-in)
+- `supabase/public_insert.sql` – lets anyone add a joiner (insert only)
 - `supabase/dept_summary.sql` – view `hr_planner_dept_summary`: department-wise plan, budget and savings
 - `index.html` + `config.js` – the static dashboard at the repo root (no build step)
 
@@ -25,9 +26,8 @@ Never put the secret key or any token in this repo or in Vercel for this app.
 4. Serve the repo root with any static host (GitHub Pages, Netlify, or `npx serve .`).
 
 ## Access model
-The data is **public and read-only**: anyone with the project URL and publishable key can read `hr_planner_requisitions` (including budget columns) with no sign-in. Writes are admin-only, enforced by Row Level Security, and `hr_planner_access` stays private.
-The dashboard shows everything to visitors; an admin can use "Admin sign in" to edit rows or upload a new Excel file.
-To make the data private again, drop the `hr_planner_req_public` policy and `revoke select ... from anon` (see `supabase/public_read.sql`); the earlier role-based policies then apply (admin, bh, hrbp, recruiter).
+The site is **fully public, with no sign-in**. Anyone can read all data (including budgets) and add a joiner with the "Add new joiner" form. Public users can only INSERT (with basic validation); they cannot edit or delete rows. Edits and deletes are done by an admin in the Supabase dashboard (or via the admin policies in `supabase/schema.sql`).
+To lock it down: see the comments in `supabase/public_insert.sql` (drops the insert policy) and `supabase/public_read.sql`.
 
 ## Definitions
 - **Plan** = AOP positions (New, Replacement, EEdge transfers); **Out of AOP** is tracked separately.
