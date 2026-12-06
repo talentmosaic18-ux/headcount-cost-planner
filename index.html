@@ -251,7 +251,7 @@ footer.site{background:linear-gradient(120deg,#050d28,#0c1f5c)}
 <main id="main"><div class="empty">Loading…</div></main>
 <div class="sec-title" id="how"><div class="k">Guide</div><h2>How to read this planner</h2><p>Plain definitions so HR and Finance mean the same thing by every number.</p></div>
 <section class="info"><div class="grid3">
-  <div class="ic2"><h3>Plan &amp; headcount</h3><ul><li><b>AOP plan</b>: New, Replacement, transfer and “AOP approved” positions.</li><li><b>Net plan</b>: plan minus frozen positions.</li><li><b>Actual</b>: positions with status “Joined”.</li><li><b>Out of AOP</b>: requests marked “Out of AOP – Not approved”, tracked separately.</li></ul></div>
+  <div class="ic2"><h3>Plan &amp; headcount</h3><ul><li><b>AOP plan</b>: New, Replacement, transfer and “AOP approved” positions.</li><li><b>Net plan</b>: plan minus frozen positions.</li><li><b>Actual</b>: positions with status “Joined”.</li></ul></div>
   <div class="ic2"><h3>Budget &amp; cost</h3><ul><li><b>Approved</b>: annual CTC approved for AOP positions.</li><li><b>Utilised</b>: actual CTC of people who joined.</li><li><b>Saved on hires</b>: approved minus actual CTC.</li></ul></div>
   <div class="ic2"><h3>Freeze &amp; savings</h3><ul><li><b>Frozen</b>: AOP positions with status “On hold”; the approved budget counts as saved.</li><li><b>Total saved</b>: freeze savings plus savings on hires.</li></ul></div>
 </div></section>
@@ -266,7 +266,7 @@ const CFG = window.PLANNER_CONFIG || {
 };
 const MONTHS=['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
 const STATUSES=['Joined','Offered','Interview stage','Sourcing','Yet to offer','On Hold'];
-const TYPES=['New','Replacement','EEdge to TVSTS','AOP approved','Out of AOP - Not approved'];
+const TYPES=['New','Replacement','EEdge to TVSTS','AOP approved'];
 const GROUPS={dept:'Department',loc:'Location',hrbp:'HRBP'};
 const ROLE_LABEL={owner:'Owner / Admin',bh:'Business Head',hrbp:'HRBP',recruiter:'Recruiter'};
 
@@ -389,13 +389,13 @@ function deptCards(rows,p){const g=groupRows(rows,'dept');
         <div style="margin-top:10px">${row('AOP plan',a.plan)}${row('Frozen (on hold)',a.frozen)}${row('Joined',a.joined)}${row('In pipeline',a.open)}
     ${p.money?row('Approved budget',inr(a.approved))+row('Utilised',inr(a.utilised))+row('Saved by freeze',inr(a.frozenAmt))+row('Saved on hires',inr(a.hireSave)):''}</div></div>`}).join('')}</div>`}
 function vSavings(rows,p){if(!p.money)return'';const g=groupRows(rows,'dept'),T=agg(rows);
-  const row=(k,a,cl)=>`<tr class="${cl||''}"><td class="l">${esc(k)}</td><td>${inr(a.approved)}</td><td>${a.frozen}</td><td>${inr(a.frozenAmt)}</td><td>${a.joined}</td><td>${inr(a.apprJoined)}</td><td>${inr(a.utilised)}</td><td class="${a.hireSave>=0?'pos':'neg'}">${inr(a.hireSave)}</td><td><b>${inr(a.frozenAmt+a.hireSave)}</b></td><td class="${a.outSpend>0?'neg':''}">${inr(a.outSpend)}</td><td class="${a.frozenAmt+a.hireSave-a.outSpend>=0?'pos':'neg'}"><b>${inr(a.frozenAmt+a.hireSave-a.outSpend)}</b></td></tr>`;
+  const row=(k,a,cl)=>`<tr class="${cl||''}"><td class="l">${esc(k)}</td><td>${inr(a.approved)}</td><td>${a.frozen}</td><td>${inr(a.frozenAmt)}</td><td>${a.joined}</td><td>${inr(a.apprJoined)}</td><td>${inr(a.utilised)}</td><td class="${a.hireSave>=0?'pos':'neg'}">${inr(a.hireSave)}</td><td><b>${inr(a.frozenAmt+a.hireSave)}</b></td></tr>`;
   const tot=T.frozenAmt+T.hireSave;
   return `<div class="card" style="border-left:5px solid #16a34a;margin-bottom:12px"><div style="font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:#16a34a">How much we have saved</div>
    <div class="sv-big" style="font-weight:760;letter-spacing:-.02em;color:#16a34a">${inr(tot)}</div>
-   <div class="note">${inr(T.frozenAmt)} from ${T.frozen} frozen positions + ${inr(T.hireSave)} from hiring below approved CTC (${T.joined} joiners). After ${inr(T.outSpend)} of unbudgeted out-of-AOP hiring, the net saving is <b>${inr(tot-T.outSpend)}</b>.</div>${waterfall(T)}</div>
-  <div class="tw"><table><thead><tr><th>Department</th><th>Approved (AOP)</th><th>Frozen positions</th><th>Saved by freeze</th><th>Joined</th><th>Approved for joined</th><th>Actual cost of joined</th><th>Saved on hires</th><th>Total saved</th><th>Out-of-AOP spend</th><th>Net saving</th></tr></thead><tbody>${g.map(x=>row(x.k,x.a)).join('')}${row('Total',T,'tot')}</tbody></table></div>
-  <p class="note">Total saved = approved budget of frozen (On Hold) AOP positions + (approved − actual CTC) of AOP joiners. Net saving subtracts the actual CTC of out-of-AOP joiners, which was never budgeted. All annual CTC, from the sheet.</p>`}
+   <div class="note">${inr(T.frozenAmt)} from ${T.frozen} frozen positions + ${inr(T.hireSave)} from hiring below approved CTC (${T.joined} joiners).</div>${waterfall(T)}</div>
+  <div class="tw"><table><thead><tr><th>Department</th><th>Approved (AOP)</th><th>Frozen positions</th><th>Saved by freeze</th><th>Joined</th><th>Approved for joined</th><th>Actual cost of joined</th><th>Saved on hires</th><th>Total saved</th></tr></thead><tbody>${g.map(x=>row(x.k,x.a)).join('')}${row('Total',T,'tot')}</tbody></table></div>
+  <p class="note">Total saved = approved budget of frozen (On Hold) AOP positions + (approved − actual CTC) of AOP joiners. All annual CTC, from the sheet.</p>`}
 try{const t=localStorage.getItem('hcp-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 function toggleTheme(){const d=document.documentElement,cur=d.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=cur==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('hcp-theme',n)}catch(e){}}
 const SEEN=new Set();
@@ -415,14 +415,14 @@ function budgetChart(rows){const g=groupRows(rows,'dept'),mx=Math.max(1,...g.map
    g.map(x=>`<div class="cg"><div class="cl">${esc(x.k)}</div><div>${cbar(x.a.approved,mx,'#94a3b8',inr(x.a.approved))}${cbar(x.a.utilised,mx,'#2563eb',inr(x.a.utilised))}${cbar(x.a.frozenAmt+x.a.hireSave,mx,'#16a34a',inr(x.a.frozenAmt+x.a.hireSave))}</div></div>`).join('')}
 function waterfall(T){const tot=T.frozenAmt+T.hireSave,mx=Math.max(tot,T.outSpend,1);
   const r=(l,v,c,sign)=>`<div class="wf"><span>${l}</span>${cbar(v,mx,c,sign+inr(v))}</div>`;
-  return `<div class="wfw">${r('Saved by freeze',T.frozenAmt,'#2563eb','+')}${r('Saved on hires',T.hireSave,'#0d9488','+')}${r('Out-of-AOP spend',T.outSpend,'#e11d48','−')}${r('Net saving',Math.max(0,tot-T.outSpend),'#16a34a','')}</div>`}
+  return `<div class="wfw">${r('Saved by freeze',T.frozenAmt,'#2563eb','+')}${r('Saved on hires',T.hireSave,'#0d9488','+')}</div>`}
 function chartsRow(rows,p,a){
   const L=(c,l,v)=>`<div class="lg"><b style="background:${c}"></b><span>${l}</span><em>${v} · ${pc(v,a.plan)}%</em></div>`;
   return `<div class="grid2"><div class="card"><h3 class="ct">Where every position stands</h3><div class="dn">${donut([{v:a.joined,c:'#16a34a',l:'Joined'},{v:a.open,c:'#2563eb',l:'In pipeline'},{v:a.frozen,c:'#f59e0b',l:'Frozen'}],a.plan,'AOP POSITIONS')}<div>${L('#16a34a','Joined',a.joined)}${L('#2563eb','In pipeline',a.open)}${L('#f59e0b','Frozen (on hold)',a.frozen)}</div></div></div>
   ${p.money?`<div class="card"><h3 class="ct">Budget by department</h3>${budgetChart(rows)}</div>`:`<div class="card"><h3 class="ct">Fill rate by department</h3>${groupRows(rows,'dept').map(x=>`<div class="cg"><div class="cl">${esc(x.k)}</div>${cbar(x.a.joined,Math.max(1,x.a.netPlan),'#2563eb',x.a.joined+' of '+x.a.netPlan)}</div>`).join('')}</div>`}</div>`}
 function heroPreview(rows,p,a){const hv=$('hv');if(!hv)return;const g=groupRows(rows,'dept');
   if(p.money){const tot=a.frozenAmt+a.hireSave,mx=Math.max(1,...g.map(x=>x.a.frozenAmt+x.a.hireSave)),cols=['#7dd3fc','#c4b5fd','#fcd34d','#86efac'];
-    hv.innerHTML=`<div class="hvc"><div class="hvt">Total saved</div><div class="hvb">${inr(tot)}</div><div class="hvs">${inr(tot-a.outSpend)} net after out-of-AOP hiring</div>${g.map((x,i)=>`<div class="hvr"><span>${esc(x.k)}</span><div class="hvbar"><i style="width:${Math.max(4,(x.a.frozenAmt+x.a.hireSave)/mx*100)}%;background:${cols[i%4]}"></i></div><em>${inr(x.a.frozenAmt+x.a.hireSave)}</em></div>`).join('')}</div>`}
+    hv.innerHTML=`<div class="hvc"><div class="hvt">Total saved</div><div class="hvb">${inr(tot)}</div><div class="hvs">${inr(a.frozenAmt)} from freeze · ${inr(a.hireSave)} from hires</div>${g.map((x,i)=>`<div class="hvr"><span>${esc(x.k)}</span><div class="hvbar"><i style="width:${Math.max(4,(x.a.frozenAmt+x.a.hireSave)/mx*100)}%;background:${cols[i%4]}"></i></div><em>${inr(x.a.frozenAmt+x.a.hireSave)}</em></div>`).join('')}</div>`}
   else hv.innerHTML=`<div class="hvc"><div class="hvt">Fill rate</div><div class="hvb">${pc(a.joined,a.netPlan)}%</div><div class="hvs">${a.joined} of ${a.netPlan} net planned positions joined</div></div>`}
 function vOverview(rows,p){
   const a=agg(rows),g=groupRows(rows,'dept');
@@ -433,12 +433,10 @@ function vOverview(rows,p){
    ${kp('In pipeline',a.open,'open requisitions')}
    ${kp('Avg days to join',a.avgDays??'—','requisition → DOJ')}
    ${p.money?kp('Approved budget',inr(a.approved),'annual CTC, AOP positions')+kp('Utilised',inr(a.utilised),`${pc(a.utilised,a.netAppr)}% of net approved`)+kp('Saved by freeze',inr(a.frozenAmt),`${a.frozen} positions frozen (on hold)`)+kp('Saved on hires',inr(a.hireSave),'approved − actual CTC'):''}
-   ${kp('Out-of-AOP requests',a.outRaised,`${a.outJoined} joined · ${a.outNotAppr} not approved`)}
   </div>`;
   const ins=[];
   if(p.money&&a.frozen)ins.push(`Hiring freeze has released <b>${inr(a.frozenAmt)}</b> across <b>${a.frozen}</b> positions.`);
   if(p.money&&a.hireSave)ins.push(`Hires closed at <b>${inr(a.hireSave)}</b> ${a.hireSave>=0?'below':'above'} approved CTC.`);
-  if(p.money&&a.outSpend)ins.push(`Out-of-AOP joiners add <b>${inr(a.outSpend)}</b> of unbudgeted annual cost (${a.outJoined} people).`);
   if(a.hold)ins.push(`<b>${a.hold}</b> positions are on hold${p.money?` (worth ${inr(a.holdAmt)}) — candidates for freeze or release`:''}.`);
   const top=[...g].sort((x,y)=>(pc(y.a.joined,y.a.netPlan))-(pc(x.a.joined,x.a.netPlan)));
   if(top.length>1)ins.push(`Fill rate ranges from <b>${pc(top.at(-1).a.joined,top.at(-1).a.netPlan)}%</b> (${esc(top.at(-1).k)}) to <b>${pc(top[0].a.joined,top[0].a.netPlan)}%</b> (${esc(top[0].k)}).`);
@@ -464,13 +462,13 @@ function tPlan(g,p,compact,label){
   const T=g.reduce((t,x)=>{for(const k of['plan','frozen','netPlan','joined','open','hold','outRaised','outJoined'])t[k]=(t[k]||0)+x.a[k];return t},{});
   const row=(k,a,cl)=>`<tr class="${cl||''}"><td class="l">${esc(k)}</td><td>${a.plan}</td><td>${a.frozen}</td><td>${a.netPlan}</td><td>${a.joined}</td>
    <td><div class="pct">${pc(a.joined,a.netPlan)}% ${bar([[a.joined,C.blue],[a.open,C.teal]],a.netPlan)}</div></td>
-   <td>${a.open}</td><td class="${a.netPlan-a.joined>0?'neg':'pos'}">${a.netPlan-a.joined}</td><td>${a.outRaised}</td><td>${a.outJoined}</td></tr>`;
+   <td>${a.open}</td><td class="${a.netPlan-a.joined>0?'neg':'pos'}">${a.netPlan-a.joined}</td></tr>`;
   return `<div class="legend"><span><b style="background:var(--blue)"></b>Joined</span><span><b style="background:var(--teal)"></b>In pipeline</span></div>
-  <div class="tw"><table><thead><tr><th>${label||GROUPS[S.groupBy]}</th><th>AOP plan</th><th>Frozen</th><th>Net plan</th><th>Actual joined</th><th>Fill vs net plan</th><th>In pipeline</th><th>Gap to plan</th><th>Out-of-AOP raised</th><th>Out-of-AOP joined</th></tr></thead>
+  <div class="tw"><table><thead><tr><th>${label||GROUPS[S.groupBy]}</th><th>AOP plan</th><th>Frozen</th><th>Net plan</th><th>Actual joined</th><th>Fill vs net plan</th><th>In pipeline</th><th>Gap to plan</th></tr></thead>
   <tbody>${g.map(x=>row(x.k,x.a)).join('')}${row('Total',T,'tot')}</tbody></table></div>`}
 
 function vPlan(rows,p){const g=groupRows(rows,S.groupBy);
-  return groupSel()+`<p class="note">Plan = AOP positions (New, Replacement, EEdge transfers). Net plan = plan minus frozen positions. Actual = status “Joined”. Out-of-AOP requests are shown separately.</p>`+tPlan(g,p)}
+  return groupSel()+`<p class="note">Plan = AOP positions (New, Replacement, EEdge transfers). Net plan = plan minus frozen positions. Actual = status “Joined”.</p>`+tPlan(g,p)}
 
 function vBudget(rows,p){const g=groupRows(rows,S.groupBy);
   const T=agg(rows);
@@ -484,10 +482,10 @@ function vBudget(rows,p){const g=groupRows(rows,S.groupBy);
   <tbody>${g.map(x=>row(x.k,x.a)).join('')}${row('Total',T,'tot')}</tbody></table></div>`}
 
 function vFreeze(rows,p){const g=groupRows(rows,S.groupBy),T=agg(rows);
-  const row=(k,a,cl)=>`<tr class="${cl||''}"><td class="l">${esc(k)}</td><td>${a.plan}</td><td>${a.frozen}</td><td>${pc(a.frozen,a.plan)}%</td><td>${money(a.frozenAmt,p)}</td><td>${money(a.hireSave,p)}</td><td>${money(a.frozenAmt+a.hireSave,p)}</td><td>${a.outNotAppr}</td></tr>`;
+  const row=(k,a,cl)=>`<tr class="${cl||''}"><td class="l">${esc(k)}</td><td>${a.plan}</td><td>${a.frozen}</td><td>${pc(a.frozen,a.plan)}%</td><td>${money(a.frozenAmt,p)}</td><td>${money(a.hireSave,p)}</td><td>${money(a.frozenAmt+a.hireSave,p)}</td></tr>`;
   const fr=rows.filter(r=>cls(r).frozen&&!cls(r).out).sort((a,b)=>(b.approved||0)-(a.approved||0));
   return groupSel()+`<p class="note">Frozen = AOP positions with status “On hold”: the approved budget is treated as cost saved.</p>
-  <div class="tw"><table><thead><tr><th>${GROUPS[S.groupBy]}</th><th>AOP plan</th><th>Frozen positions</th><th>% of plan frozen</th><th>Cost saved (freeze)</th><th>Saved on hires</th><th>Total saved</th><th>Out-of-AOP not approved</th></tr></thead>
+  <div class="tw"><table><thead><tr><th>${GROUPS[S.groupBy]}</th><th>AOP plan</th><th>Frozen positions</th><th>% of plan frozen</th><th>Cost saved (freeze)</th><th>Saved on hires</th><th>Total saved</th></tr></thead>
   <tbody>${g.map(x=>row(x.k,x.a)).join('')}${row('Total',T,'tot')}</tbody></table></div>
   <h2>Frozen positions</h2><div class="tw"><table><thead><tr><th>Role</th><th class="l">Department</th><th class="l">Location</th><th class="l">Month</th><th class="l">HRBP</th><th>Approved (saved)</th></tr></thead><tbody>
   ${fr.map(r=>`<tr><td class="l">${esc(r.role)}</td><td class="l">${esc(r.dept)}</td><td class="l">${esc(r.loc)}</td><td class="l">${esc(r.month)}</td><td class="l">${esc(r.hrbp)}</td><td>${money(r.approved,p)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No frozen positions</td></tr>'}</tbody></table></div>`}
