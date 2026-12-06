@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght;500;600;700&display=swap" rel="stylesheet">
 <title>Headcount &amp; Cost Planner</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -72,6 +73,55 @@ tbody tr:last-child td{border-bottom:0}
 .note{font-size:12px;color:var(--mut)}
 .warn{background:#fff6dd;border:1px solid #f0d58a;color:#6b4e00;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:13px}
 @media (prefers-color-scheme:dark){.warn{background:#3a3114;border-color:#6b5a1f;color:#f3dc92}.st.Joined{background:#173a28;color:#7fe0a8}.st.Frozen{background:#2b3340;color:#c0c8d6}.st.Hold{background:#3a3114;color:#f0d27a}.st.Open{background:#1b2c4d;color:#a9c6fb}}
+/* ---- professional theme ---- */
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased}
+header{background:linear-gradient(120deg,#0b1f4d 0%,#16358a 55%,#2563eb 120%);color:#fff;border-bottom:0;padding:20px 28px}
+header h1{font-size:21px;letter-spacing:-.015em;color:#fff}
+header .sub{color:rgba(255,255,255,.72)}
+header .badge{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.28);color:#fff;font-weight:500}
+header .dot{box-shadow:0 0 0 3px rgba(31,157,85,.3)}
+header select,header button{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.32);border-radius:8px}
+header select option{color:#1c2230;background:#fff}
+header button:hover{background:rgba(255,255,255,.22)}
+nav{padding:0 28px;background:var(--card);box-shadow:0 1px 0 var(--line),0 4px 10px -8px rgba(16,24,40,.25);position:sticky;top:0;z-index:5}
+nav a{padding:13px 16px;font-weight:550;border-bottom-width:3px}
+nav a:hover{color:var(--ink)}
+nav a.on{color:#2563eb;border-color:#2563eb}
+main{padding:24px 28px}
+.card{border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.04)}
+h2{font-size:15px;font-weight:650;letter-spacing:-.005em;margin:28px 0 10px;padding-left:10px;border-left:4px solid #2563eb;line-height:1.2}
+/* KPI boxes: one colour each */
+.kpis{gap:14px}
+.kpis .kpi{--c:#2563eb;position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--c) 28%,var(--line));border-top:4px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 14%,var(--card)),color-mix(in srgb,var(--c) 5%,var(--card)));padding:15px 17px 14px;border-radius:12px;transition:transform .12s,box-shadow .12s}
+.kpis .kpi:hover{transform:translateY(-2px);box-shadow:0 8px 20px -10px color-mix(in srgb,var(--c) 60%,transparent)}
+.kpis .kpi .l{color:color-mix(in srgb,var(--c) 70%,var(--ink));font-weight:600;font-size:12px;letter-spacing:.02em;text-transform:uppercase}
+.kpis .kpi .v{color:var(--c);font-size:27px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+.kpis .kpi .n{color:var(--mut);margin-top:3px}
+.kpis .kpi:nth-child(8n+1){--c:#2563eb}
+.kpis .kpi:nth-child(8n+2){--c:#16a34a}
+.kpis .kpi:nth-child(8n+3){--c:#d97706}
+.kpis .kpi:nth-child(8n+4){--c:#7c3aed}
+.kpis .kpi:nth-child(8n+5){--c:#0d9488}
+.kpis .kpi:nth-child(8n+6){--c:#e11d48}
+.kpis .kpi:nth-child(8n+7){--c:#4f46e5}
+.kpis .kpi:nth-child(8n+8){--c:#ea580c}
+/* tables */
+.tw{border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+th{background:color-mix(in srgb,#2563eb 8%,var(--card));color:color-mix(in srgb,#2563eb 55%,var(--ink));font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:650;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:9px 12px}
+tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--soft) 45%,transparent)}
+tbody tr:hover td{background:color-mix(in srgb,#2563eb 7%,var(--card))}
+tr.tot td{background:color-mix(in srgb,#2563eb 11%,var(--card))!important;border-top:2px solid color-mix(in srgb,#2563eb 35%,var(--line))}
+.bar{height:9px;border-radius:99px}
+.st{font-weight:550}
+select,input[type=text],input[type=number],input[type=date]{border-radius:8px}
+button.pri{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:550;border-radius:8px}
+button.pri:hover{filter:brightness(1.08)}
+.mchart{height:180px}
+.mc .bars i{border-radius:4px 4px 0 0}
+.ins li::marker{color:#2563eb}
+.legend{font-size:12px}
+@media (max-width:640px){header{padding:16px}main{padding:16px}nav{padding:0 12px}.kpis{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
