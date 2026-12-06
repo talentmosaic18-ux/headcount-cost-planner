@@ -9,6 +9,7 @@ with role-based access for Recruiters, HRBPs and Business Heads. Data lives in S
 - `supabase/seed.sql` – 230 requisitions from the Excel sheet
 - `supabase/access.example.sql` – how to grant roles
 - `supabase/public_read.sql` – opens read-only public access (no sign-in)
+- `supabase/dept_summary.sql` – view `hr_planner_dept_summary`: department-wise plan, budget and savings
 - `web/` – static dashboard (no build step): `index.html` + `config.js`
 
 ## Deploy on Vercel (no keys to upload)
