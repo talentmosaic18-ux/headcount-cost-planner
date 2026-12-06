@@ -145,11 +145,11 @@ const num=v=>v==null?null:Number(v);
 const fromDb=r=>({...r,raised:dser(r.raised),offered:dser(r.offered),doj:dser(r.doj),approved:num(r.approved),revised:num(r.revised),actual:num(r.actual),spoc:''});
 const toDb=r=>({id:r.id,sl:r.sl??null,role:r.role||'',gender:r.gender||null,type:r.type||null,emp:r.emp||null,loc:r.loc||null,dept:r.dept||null,month:r.month||null,raised:dstr(r.raised),offered:dstr(r.offered),doj:dstr(r.doj),status:r.status||null,hrbp:r.hrbp||null,approved:r.approved??null,revised:r.revised??null,actual:r.actual??null});
 async function loadAll(){
-  const {data:acc}=await sb.from('hr_planner_access').select('*').ilike('email',S.email).maybeSingle();
-  S.me=acc?{role:acc.role,name:acc.name||'',dept:acc.dept||''}:null;
+  let acc=null;
+  if(S.session){const r=await sb.from('hr_planner_access').select('*').ilike('email',S.email).maybeSingle();acc=r.data}
+  S.me=acc&&acc.role!=='admin'?{role:acc.role,name:acc.name||'',dept:acc.dept||''}:{role:'bh',name:'',dept:''};
   S.owner=acc?.role==='admin';
-  if(!S.me){S.rows=[];S.hasData=false;S.live=true;render();return}
-  const tbl=acc.role==='recruiter'?'hr_planner_pipeline':'hr_planner_requisitions';
+  const tbl=acc&&acc.role==='recruiter'?'hr_planner_pipeline':'hr_planner_requisitions';
   const {data,error}=await sb.from(tbl).select('*').order('id').range(0,4999);
   if(error){S.msg='Could not load data: '+error.message}else{S.rows=data.map(fromDb);S.hasData=true;S.updatedAt=Date.now();S.msg=''}
   if(S.owner){const {data:u}=await sb.from('hr_planner_access').select('*').order('email');S.accessList=u||[]}
@@ -177,15 +177,15 @@ async function init(){
   const {data:{session}}=await sb.auth.getSession();
   S.session=session;S.email=session?.user?.email||'';
   sb.auth.onAuthStateChange((ev,s)=>{S.session=s;S.email=s?.user?.email||'';
-    if(s&&ev==='SIGNED_IN'){loadAll();subscribe()}else if(!s){S.rows=[];S.me=null;S.owner=false;S.live=false;render()}});
-  if(session){await loadAll();subscribe()}else render()}
+    if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'){S.showLogin=false;S.msg='';loadAll()}});
+  await loadAll();subscribe()}
 function signInView(){
   $('nav').innerHTML='';
-  $('main').innerHTML=`<div class="card" style="max-width:380px;margin:40px auto"><h2 style="margin-top:0">Sign in</h2>
-   <p class="note">View-only access for HR, Finance and business leaders. Use the login your admin created for you.</p>
+  $('main').innerHTML=`<div class="card" style="max-width:380px;margin:40px auto"><h2 style="margin-top:0">Admin sign in</h2>
+   <p class="note">Only needed to edit data or manage admins. The dashboard itself is public.</p>
    ${S.msg?`<div class="warn">${esc(S.msg)}</div>`:''}
    <div class="fg" style="grid-template-columns:1fr"><label>Email<input type="text" id="le" autocomplete="username"></label><label>Password<input type="password" id="lp" autocomplete="current-password" style="border:1px solid var(--line);background:var(--card);border-radius:7px;padding:6px 9px"></label></div>
-   <p><button class="pri" id="lgo">Sign in</button></p></div>`;
+   <p><button class="pri" id="lgo">Sign in</button> <button data-act="hidelogin">Back to dashboard</button></p></div>`;
   const go=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('le').value.trim(),password:$('lp').value});if(error){S.msg=error.message;signInView()}else S.msg=''};
   $('lgo').onclick=go;$('lp').onkeydown=e=>{if(e.key==='Enter')go()}}
 
@@ -307,10 +307,10 @@ function render(){
   if(p)who=`<span class="badge">${esc(ROLE_LABEL[p.role])}${p.e.name?' · '+esc(p.e.name):p.e.dept?' · '+esc(p.e.dept):''}</span>`;
   let vs='';
   if(S.owner)vs=`<select data-act="viewas" title="Preview what a role sees"><option value="">View as: myself (admin)</option>${['bh','hrbp','recruiter'].map(r=>`<option value="${r}" ${S.viewAs?.role===r&&!S.viewAs.name&&!S.viewAs.dept?'selected':''}>${ROLE_LABEL[r]}</option>`).join('')}${[...new Set(S.rows.map(r=>r.hrbp).filter(Boolean))].map(n=>`<option value="hrbp:${esc(n)}" ${S.viewAs?.role==='hrbp'&&S.viewAs.name===n?'selected':''}>HRBP · ${esc(n)}</option>`).join('')}</select>`;
-  hdr.innerHTML=`${vs}${S.session?'<button data-act="signout">Sign out</button>':''}${who}${live}<span class="badge">👁 View only</span>`;
+  hdr.innerHTML=`${vs}${S.session?'<button data-act="signout">Sign out</button>':'<button data-act="showlogin">Admin sign in</button>'}${who}${live}<span class="badge">👁 View only</span>`;
   $('sub').textContent='FY plan · '+(S.updatedAt?'updated '+new Date(S.updatedAt).toLocaleString():'view-only for HR, Finance and business leaders');
   const main=$('main'),nav=$('nav');
-  if(!S.session&&sb){signInView();return}
+  if(!S.session&&sb&&S.showLogin){signInView();return}
   if(!sb){nav.innerHTML='';main.innerHTML=`<div class="empty">${esc(S.msg||"Loading…")}</div>`;return}
   if(!p){nav.innerHTML='';main.innerHTML=`<div class="empty"><h2>No access yet</h2>Your login hasn’t been given a role (Recruiter, HRBP or Business Head).<br>Ask the planner owner to grant you view access.</div>`;return}
   let tabs=TABS.filter(([k])=>k!=='admin'||p.admin).filter(([k])=>!(p.role==='recruiter'&&k==='budget'));
@@ -379,6 +379,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='del'){const id=S.editing.id;confirmBox('Delete this requisition? This cannot be undone.',()=>save(S.rows.filter(x=>x.id!=id)))}
   else if(a==='revoke'){revoke(b.dataset.id)}
   else if(a==='signout'){sb.auth.signOut()}
+  else if(a==='showlogin'){S.showLogin=true;render()}
+  else if(a==='hidelogin'){S.showLogin=false;S.msg='';render()}
   else if(a==='pick'){pick={id:b.dataset.id,name:b.dataset.name};$('psmsg').textContent='Selected: '+(pick.name||pick.id);$('grant').disabled=false}
 });
 document.addEventListener('change',e=>{const t=e.target;
