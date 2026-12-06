@@ -22,6 +22,7 @@ with r as (
 select dept, aop_plan, frozen_positions, net_plan, joined, in_pipeline,
   approved_budget, saved_by_freeze, approved_for_joined, utilised,
   approved_for_joined - utilised as saved_on_hires,
+  (approved_budget - saved_by_freeze) - utilised as available_budget,
   saved_by_freeze + (approved_for_joined - utilised) as total_saved
 from b order by aop_plan desc;
 grant select on public.hr_planner_dept_summary to anon, authenticated;
