@@ -30,7 +30,7 @@ To make the data private again, drop the `hr_planner_req_public` policy and `rev
 
 ## Definitions
 - **Plan** = AOP positions (New, Replacement, EEdge transfers); **Out of AOP** is tracked separately.
-- **Frozen** = status "Position not hiring"; its approved budget counts as cost saved. On Hold is potential saving.
+- **Frozen** = AOP positions with status "On Hold"; their approved budget counts as cost saved.
 - **Utilised** = actual CTC of joined AOP hires (falls back to revised, then approved budget). All values annual CTC.
 
 ## Updating data
