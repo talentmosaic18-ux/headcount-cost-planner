@@ -387,7 +387,7 @@ function deptCards(rows,p){const g=groupRows(rows,'dept');
     return `<div class="dc" style="--c:${c}"><div class="dh"><h3>${esc(x.k)}</h3>${ring(pc(a.joined,a.netPlan),c)}</div>
     ${p.money?`<div class="big">${inr(a.frozenAmt+a.hireSave)}<small>total saved</small></div>`:`<div class="big">${a.joined}<small>joined of ${a.netPlan} planned</small></div>`}
         <div style="margin-top:10px">${row('AOP plan',a.plan)}${row('Frozen (on hold)',a.frozen)}${row('Joined',a.joined)}${row('In pipeline',a.open)}
-    ${p.money?row('Approved budget',inr(a.approved))+row('Utilised',inr(a.utilised))+row('Saved by freeze',inr(a.frozenAmt))+row('Saved on hires',inr(a.hireSave)):''}</div></div>`}).join('')}</div>`}
+    ${p.money?row('Approved budget',inr(a.approved))+row('Utilised',inr(a.utilised))+row('Available budget',inr(a.netAppr-a.utilised))+row('Saved by freeze',inr(a.frozenAmt))+row('Saved on hires',inr(a.hireSave)):''}</div></div>`}).join('')}</div>`}
 function vSavings(rows,p){if(!p.money)return'';const g=groupRows(rows,'dept'),T=agg(rows);
   const row=(k,a,cl)=>`<tr class="${cl||''}"><td class="l">${esc(k)}</td><td>${inr(a.approved)}</td><td>${a.frozen}</td><td>${inr(a.frozenAmt)}</td><td>${a.joined}</td><td>${inr(a.apprJoined)}</td><td>${inr(a.utilised)}</td><td class="${a.hireSave>=0?'pos':'neg'}">${inr(a.hireSave)}</td><td><b>${inr(a.frozenAmt+a.hireSave)}</b></td></tr>`;
   const tot=T.frozenAmt+T.hireSave;
@@ -411,8 +411,8 @@ function donut(parts,big,small){const R=70,C=2*Math.PI*R,tot=parts.reduce((s,x)=
   return `<svg viewBox="0 0 180 180" width="190" height="190" class="donut"><circle r="${R}" cx="90" cy="90" fill="none" stroke="var(--soft)" stroke-width="22"/>${segs}<text x="90" y="92" text-anchor="middle" font-size="30" font-weight="750" fill="var(--ink)">${big}</text><text x="90" y="110" text-anchor="middle" font-size="10.5" fill="var(--mut)" letter-spacing=".5">${small}</text></svg>`}
 function cbar(v,mx,c,l){return `<div class="cb"><i style="width:${Math.max(1.5,v/mx*100)}%;background:${c}"></i><span>${l}</span></div>`}
 function budgetChart(rows){const g=groupRows(rows,'dept'),mx=Math.max(1,...g.map(x=>x.a.approved));
-  return `<div class="legend"><span><b style="background:#94a3b8"></b>Approved</span><span><b style="background:#2563eb"></b>Utilised</span><span><b style="background:#16a34a"></b>Saved</span></div>`+
-   g.map(x=>`<div class="cg"><div class="cl">${esc(x.k)}</div><div>${cbar(x.a.approved,mx,'#94a3b8',inr(x.a.approved))}${cbar(x.a.utilised,mx,'#2563eb',inr(x.a.utilised))}${cbar(x.a.frozenAmt+x.a.hireSave,mx,'#16a34a',inr(x.a.frozenAmt+x.a.hireSave))}</div></div>`).join('')}
+  return `<div class="legend"><span><b style="background:#94a3b8"></b>Approved</span><span><b style="background:#2563eb"></b>Utilised</span><span><b style="background:#16a34a"></b>Saved</span><span><b style="background:#f59e0b"></b>Available</span></div>`+
+   g.map(x=>`<div class="cg"><div class="cl">${esc(x.k)}</div><div>${cbar(x.a.approved,mx,'#94a3b8',inr(x.a.approved))}${cbar(x.a.utilised,mx,'#2563eb',inr(x.a.utilised))}${cbar(x.a.frozenAmt+x.a.hireSave,mx,'#16a34a',inr(x.a.frozenAmt+x.a.hireSave))}${cbar(x.a.netAppr-x.a.utilised,mx,'#f59e0b',inr(x.a.netAppr-x.a.utilised))}</div></div>`).join('')}
 function waterfall(T){const tot=T.frozenAmt+T.hireSave,mx=Math.max(tot,T.outSpend,1);
   const r=(l,v,c,sign)=>`<div class="wf"><span>${l}</span>${cbar(v,mx,c,sign+inr(v))}</div>`;
   return `<div class="wfw">${r('Saved by freeze',T.frozenAmt,'#2563eb','+')}${r('Saved on hires',T.hireSave,'#0d9488','+')}</div>`}
@@ -432,7 +432,7 @@ function vOverview(rows,p){
    ${kp('Joined',a.joined,`${pc(a.joined,a.netPlan)}% of net plan`)}
    ${kp('In pipeline',a.open,'open requisitions')}
    ${kp('Avg days to join',a.avgDays??'—','requisition → DOJ')}
-   ${p.money?kp('Approved budget',inr(a.approved),'annual CTC, AOP positions')+kp('Utilised',inr(a.utilised),`${pc(a.utilised,a.netAppr)}% of net approved`)+kp('Saved by freeze',inr(a.frozenAmt),`${a.frozen} positions frozen (on hold)`)+kp('Saved on hires',inr(a.hireSave),'approved − actual CTC'):''}
+   ${p.money?kp('Approved budget',inr(a.approved),'annual CTC, AOP positions')+kp('Utilised',inr(a.utilised),`${pc(a.utilised,a.netAppr)}% of net approved`)+kp('Available budget',inr(a.netAppr-a.utilised),`${pc(a.netAppr-a.utilised,a.netAppr)}% of net approved left`)+kp('Saved by freeze',inr(a.frozenAmt),`${a.frozen} positions frozen (on hold)`)+kp('Saved on hires',inr(a.hireSave),'approved − actual CTC'):''}
   </div>`;
   const ins=[];
   if(p.money&&a.frozen)ins.push(`Hiring freeze has released <b>${inr(a.frozenAmt)}</b> across <b>${a.frozen}</b> positions.`);
@@ -473,12 +473,13 @@ function vPlan(rows,p){const g=groupRows(rows,S.groupBy);
 function vBudget(rows,p){const g=groupRows(rows,S.groupBy);
   const T=agg(rows);
   const row=(k,a,cl)=>`<tr class="${cl||''}"><td class="l">${esc(k)}</td><td>${inr(a.approved)}</td><td>${inr(a.frozenAmt)}</td><td>${inr(a.netAppr)}</td><td>${inr(a.utilised)}</td>
-   <td><div class="pct">${pc(a.utilised,a.netAppr)}% ${bar([[a.utilised,C.blue]],a.netAppr)}</div></td></tr>`;
-  return groupSel()+`<p class="note">All figures are annual CTC. <b>Net approved</b> = approved minus frozen positions. <b>Utilised</b> = actual CTC of joined AOP hires.</p>
+   <td><div class="pct">${pc(a.utilised,a.netAppr)}% ${bar([[a.utilised,C.blue]],a.netAppr)}</div></td><td><b>${inr(a.netAppr-a.utilised)}</b></td></tr>`;
+  return groupSel()+`<p class="note">All figures are annual CTC. <b>Net approved</b> = approved minus frozen positions. <b>Utilised</b> = actual CTC of joined AOP hires. <b>Available budget</b> = net approved − utilised (includes the approved value of positions still being hired).</p>
+  <div class="grid kpis" style="margin:4px 0 8px"><div class="card kpi"><div class="l">Overall net approved</div><div class="v">${inr(T.netAppr)}</div><div class="n">approved ${inr(T.approved)} − frozen ${inr(T.frozenAmt)}</div></div><div class="card kpi"><div class="l">Overall utilised</div><div class="v">${inr(T.utilised)}</div><div class="n">${pc(T.utilised,T.netAppr)}% of net approved</div></div><div class="card kpi"><div class="l">Overall available budget</div><div class="v">${inr(T.netAppr-T.utilised)}</div><div class="n">${pc(T.netAppr-T.utilised,T.netAppr)}% of net approved left</div></div><div class="card kpi"><div class="l">Of which open pipeline</div><div class="v">${inr(T.pipe)}</div><div class="n">${T.open} positions being hired</div></div></div>
   <h2 style="margin-top:6px">Where the approved budget stands</h2>
   <div class="card"><div class="legend"><span><b style="background:var(--blue)"></b>Joined (approved value)</span><span><b style="background:var(--teal)"></b>Open pipeline</span><span><b style="background:var(--gray)"></b>Frozen (saved)</span></div>
   ${g.map(x=>`<div style="display:grid;grid-template-columns:140px 1fr 90px;gap:10px;align-items:center;margin:8px 0"><span>${esc(x.k)}</span>${bar([[x.a.apprJoined,C.blue,'Joined'],[x.a.pipe,C.teal,'Pipeline'],[x.a.frozenAmt,C.gray,'Frozen']],x.a.approved)}<span style="text-align:right">${inr(x.a.approved)}</span></div>`).join('')}</div>
-  <h2>Approved vs utilised</h2><div class="tw"><table><thead><tr><th>${GROUPS[S.groupBy]}</th><th>Approved</th><th>Frozen (saved)</th><th>Net approved</th><th>Utilised</th><th>Utilisation</th></tr></thead>
+  <h2>Approved vs utilised</h2><div class="tw"><table><thead><tr><th>${GROUPS[S.groupBy]}</th><th>Approved</th><th>Frozen (saved)</th><th>Net approved</th><th>Utilised</th><th>Utilisation</th><th>Available budget</th></tr></thead>
   <tbody>${g.map(x=>row(x.k,x.a)).join('')}${row('Total',T,'tot')}</tbody></table></div>`}
 
 function vFreeze(rows,p){const g=groupRows(rows,S.groupBy),T=agg(rows);
