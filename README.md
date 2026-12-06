@@ -33,6 +33,7 @@ To lock it down: see the comments in `supabase/public_insert.sql` (drops the ins
 - **Plan** = AOP positions (New, Replacement, EEdge transfers); **Out of AOP** is tracked separately.
 - **Frozen** = AOP positions with status "On Hold"; their approved budget counts as cost saved.
 - **Utilised** = actual CTC of joined AOP hires (falls back to revised, then approved budget). All values annual CTC.
+- **Available budget** = net approved (approved − frozen) − utilised, overall and per department.
 
 ## Updating data
 Edit rows in the Tracker (admin), or upload a new Excel file in Admin → Data source. Viewers refresh within a minute.
