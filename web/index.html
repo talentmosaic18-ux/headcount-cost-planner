@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght;500;600;700&family=Plus+Jakarta+Sans:wght;700;800&display=swap" rel="stylesheet">
 <title>Headcount &amp; Cost Planner</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -177,6 +177,53 @@ footer.site b{color:#fff}
 .dc .dr{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .dc .dr:last-child{border-bottom:0}
 .dc .dr span{color:var(--mut)}
+/* ---- advanced theme ---- */
+html[data-theme=light]{--bg:#f4f6fb;--card:#fff;--ink:#1c2230;--mut:#667085;--line:#e4e7ec;--soft:#eef1f6}
+html[data-theme=dark]{--bg:#0d1117;--card:#161c26;--ink:#e8ebf0;--mut:#9aa6b8;--line:#263041;--soft:#1f2735}
+html[data-theme=dark] .warn{background:#3a3114;border-color:#6b5a1f;color:#f3dc92}
+html[data-theme=dark] .st.Joined{background:#173a28;color:#7fe0a8}html[data-theme=dark] .st.Frozen{background:#3a3114;color:#f0d27a}html[data-theme=dark] .st.Open{background:#1b2c4d;color:#a9c6fb}
+body{background:radial-gradient(1100px 500px at 85% -5%,color-mix(in srgb,#6366f1 9%,transparent),transparent 60%),radial-gradient(900px 500px at -5% 20%,color-mix(in srgb,#0ea5e9 8%,transparent),transparent 60%),var(--bg)}
+h1,.hero h2,.sec-title h2,.big,.hvb,.kpi .v,.sv-big{font-family:"Plus Jakarta Sans",Inter,sans-serif}
+.top{background:radial-gradient(900px 420px at 80% 0%,rgba(99,102,241,.55),transparent 60%),radial-gradient(700px 400px at 5% 100%,rgba(14,165,233,.45),transparent 60%),linear-gradient(135deg,#050d28,#0c1f5c 60%,#14307f)}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:36px;align-items:center;padding:30px 28px 78px}
+.hero h2{font-size:clamp(32px,5.2vw,58px);font-weight:800;letter-spacing:-.035em}
+.hstats{margin-top:30px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.hs{background:rgba(255,255,255,.08);transition:transform .2s,background .2s}.hs:hover{transform:translateY(-3px);background:rgba(255,255,255,.14)}
+.hs b{font-size:23px;font-family:"Plus Jakarta Sans",Inter,sans-serif}
+.hvc{background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(14px);border-radius:22px;padding:24px;box-shadow:0 30px 60px -25px rgba(0,0,0,.6);animation:float 6s ease-in-out infinite}
+.hvt{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#bfdbfe;font-weight:650}
+.hvb{font-size:46px;font-weight:800;letter-spacing:-.03em;margin:4px 0}
+.hvs{font-size:13px;color:rgba(255,255,255,.78);margin-bottom:16px}
+.hvr{display:grid;grid-template-columns:78px 1fr 62px;gap:10px;align-items:center;font-size:12.5px;margin:9px 0}
+.hvr em{font-style:normal;text-align:right;color:rgba(255,255,255,.85)}
+.hvbar{height:8px;background:rgba(255,255,255,.14);border-radius:9px;overflow:hidden}.hvbar i{display:block;height:100%;border-radius:9px;animation:grow 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes grow{from{width:0}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+main.anim .kpi,main.anim .dc,main.anim .card,main.anim .tw{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+main.anim .kpi:nth-child(2),main.anim .dc:nth-child(2){animation-delay:.06s}main.anim .kpi:nth-child(3),main.anim .dc:nth-child(3){animation-delay:.12s}main.anim .kpi:nth-child(4){animation-delay:.18s}main.anim .kpi:nth-child(5){animation-delay:.24s}main.anim .kpi:nth-child(n+6){animation-delay:.3s}
+.cb i,.hvbar i{transform-origin:left}
+nav{margin:-26px auto 0;max-width:1184px;border-radius:16px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 12px 30px -16px rgba(16,24,40,.35);top:10px;padding:0 10px;position:sticky}
+nav a{border-bottom:0;border-radius:11px;margin:7px 3px;padding:8px 15px}
+nav a.on{background:linear-gradient(135deg,#2563eb,#6366f1);color:#fff}
+nav a:hover:not(.on){background:var(--soft)}
+.kpis .kpi::after{content:"";position:absolute;right:-26px;top:-26px;width:90px;height:90px;border-radius:50%;background:color-mix(in srgb,var(--c) 14%,transparent)}
+.kpis .kpi .v{font-size:30px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-top:14px}
+.ct{margin:0 0 12px;font-size:14px;font-weight:650}
+.dn{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.lg{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;margin:11px 0;font-size:13.5px}
+.lg b{width:12px;height:12px;border-radius:4px}.lg em{font-style:normal;color:var(--mut);font-size:12.5px}
+.cg{display:grid;grid-template-columns:86px 1fr;gap:12px;align-items:center;margin:12px 0}
+.cl{font-weight:600;font-size:13px}
+.cb{display:flex;align-items:center;gap:8px;margin:4px 0}.cb i{display:block;height:11px;border-radius:7px;min-width:3px;animation:grow 1s cubic-bezier(.2,.8,.2,1) both}.cb span{font-size:11.5px;color:var(--mut);white-space:nowrap}
+.wfw{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}.wf{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;font-size:13px}
+.sv-big{font-size:38px!important}
+.dc{transition:transform .15s,box-shadow .15s}.dc:hover{transform:translateY(-3px);box-shadow:0 14px 30px -16px color-mix(in srgb,var(--c) 70%,transparent)}
+.card{transition:box-shadow .15s}
+footer.site{background:linear-gradient(120deg,#050d28,#0c1f5c)}
+@media (max-width:900px){.hero{grid-template-columns:1fr}.hvb{font-size:38px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
@@ -185,12 +232,12 @@ footer.site b{color:#fff}
   <div><h1>Headcount & Cost Planner</h1><div class="sub" id="sub">FY plan · view-only for HR, Finance and business leaders</div></div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap" id="hdr"></div>
 </header>
-<section class="hero">
+<section class="hero"><div class="hl">
   <span class="eyebrow">HR &amp; Finance · FY hiring plan</span>
   <h2>Hire with clarity. <em>Spend with confidence.</em></h2>
   <p class="lead">One place for HR, Finance and business leaders to see where headcount stands against plan, how much of the approved budget is used, and what the hiring freeze has saved — department by department.</p>
   <div class="cta"><button class="p" onclick="document.getElementById('dash').scrollIntoView()">Open the dashboard</button><button class="s" onclick="document.getElementById('how').scrollIntoView()">How to read it</button></div>
-  <div class="hstats" id="hstats"></div>
+  <div class="hstats" id="hstats"></div></div><div class="hv" id="hv"></div>
 </section>
 </div>
 <div class="wrap"><div class="feat">
@@ -333,19 +380,46 @@ const DPAL=['#2563eb','#0d9488','#7c3aed','#d97706','#e11d48','#4f46e5'];
 function deptCards(rows,p){const g=groupRows(rows,'dept');
   const row=(l,v)=>`<div class="dr"><span>${l}</span><b>${v}</b></div>`;
   return `<div class="grid dcards">${g.map((x,i)=>{const a=x.a,c=DPAL[i%DPAL.length];
-    return `<div class="dc" style="--c:${c}"><div class="dh"><h3>${esc(x.k)}</h3><span class="pill">${pc(a.joined,a.netPlan)}% filled</span></div>
+    return `<div class="dc" style="--c:${c}"><div class="dh"><h3>${esc(x.k)}</h3>${ring(pc(a.joined,a.netPlan),c)}</div>
     ${p.money?`<div class="big">${inr(a.frozenAmt+a.hireSave)}<small>total saved</small></div>`:`<div class="big">${a.joined}<small>joined of ${a.netPlan} planned</small></div>`}
-    ${bar([[a.joined,c],[a.open,'color-mix(in srgb,'+c+' 40%,var(--soft))']],a.netPlan)}
-    <div style="margin-top:10px">${row('AOP plan',a.plan)}${row('Frozen (on hold)',a.frozen)}${row('Joined',a.joined)}${row('In pipeline',a.open)}
+        <div style="margin-top:10px">${row('AOP plan',a.plan)}${row('Frozen (on hold)',a.frozen)}${row('Joined',a.joined)}${row('In pipeline',a.open)}
     ${p.money?row('Approved budget',inr(a.approved))+row('Utilised',inr(a.utilised))+row('Saved by freeze',inr(a.frozenAmt))+row('Saved on hires',inr(a.hireSave)):''}</div></div>`}).join('')}</div>`}
 function vSavings(rows,p){if(!p.money)return'';const g=groupRows(rows,'dept'),T=agg(rows);
   const row=(k,a,cl)=>`<tr class="${cl||''}"><td class="l">${esc(k)}</td><td>${inr(a.approved)}</td><td>${a.frozen}</td><td>${inr(a.frozenAmt)}</td><td>${a.joined}</td><td>${inr(a.apprJoined)}</td><td>${inr(a.utilised)}</td><td class="${a.hireSave>=0?'pos':'neg'}">${inr(a.hireSave)}</td><td><b>${inr(a.frozenAmt+a.hireSave)}</b></td><td class="${a.outSpend>0?'neg':''}">${inr(a.outSpend)}</td><td class="${a.frozenAmt+a.hireSave-a.outSpend>=0?'pos':'neg'}"><b>${inr(a.frozenAmt+a.hireSave-a.outSpend)}</b></td></tr>`;
   const tot=T.frozenAmt+T.hireSave;
   return `<div class="card" style="border-left:5px solid #16a34a;margin-bottom:12px"><div style="font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:#16a34a">How much we have saved</div>
-   <div style="font-size:32px;font-weight:720;letter-spacing:-.02em;color:#16a34a">${inr(tot)}</div>
-   <div class="note">${inr(T.frozenAmt)} from ${T.frozen} frozen positions + ${inr(T.hireSave)} from hiring below approved CTC (${T.joined} joiners). After ${inr(T.outSpend)} of unbudgeted out-of-AOP hiring, the net saving is <b>${inr(tot-T.outSpend)}</b>.</div></div>
+   <div class="sv-big" style="font-weight:760;letter-spacing:-.02em;color:#16a34a">${inr(tot)}</div>
+   <div class="note">${inr(T.frozenAmt)} from ${T.frozen} frozen positions + ${inr(T.hireSave)} from hiring below approved CTC (${T.joined} joiners). After ${inr(T.outSpend)} of unbudgeted out-of-AOP hiring, the net saving is <b>${inr(tot-T.outSpend)}</b>.</div>${waterfall(T)}</div>
   <div class="tw"><table><thead><tr><th>Department</th><th>Approved (AOP)</th><th>Frozen positions</th><th>Saved by freeze</th><th>Joined</th><th>Approved for joined</th><th>Actual cost of joined</th><th>Saved on hires</th><th>Total saved</th><th>Out-of-AOP spend</th><th>Net saving</th></tr></thead><tbody>${g.map(x=>row(x.k,x.a)).join('')}${row('Total',T,'tot')}</tbody></table></div>
   <p class="note">Total saved = approved budget of frozen (On Hold) AOP positions + (approved − actual CTC) of AOP joiners. Net saving subtracts the actual CTC of out-of-AOP joiners, which was never budgeted. All annual CTC, from the sheet.</p>`}
+try{const t=localStorage.getItem('hcp-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+function toggleTheme(){const d=document.documentElement,cur=d.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=cur==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('hcp-theme',n)}catch(e){}}
+const SEEN=new Set();
+function countUp(el){const t=el.textContent,k=el.className+'|'+t;if(SEEN.has(k))return;SEEN.add(k);
+  const m=t.match(/^([^\d]*)([\d,]*\.?\d+)([^\d]*)$/);if(!m)return;
+  const dec=(m[2].split('.')[1]||'').length,end=parseFloat(m[2].replace(/,/g,'')),comma=m[2].includes(','),t0=performance.now();
+  const step=now=>{const p=Math.min(1,(now-t0)/1000),v=end*(1-Math.pow(1-p,3));el.textContent=m[1]+(comma?Math.round(v).toLocaleString('en-IN'):v.toFixed(dec))+m[3];if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step)}
+function afterRender(){document.querySelectorAll('.kpi .v,.hs b,.dc .big,.hvb,.sv-big').forEach(countUp)}
+function ring(p,c){return `<svg width="62" height="62" viewBox="0 0 36 36" class="ring"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--soft)" stroke-width="3.6"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="${c}" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${Math.min(100,p)} ${100-Math.min(100,p)}" transform="rotate(-90 18 18)"/><text x="18" y="20.8" text-anchor="middle" font-size="8.5" font-weight="700" fill="${c}">${p}%</text></svg>`}
+function donut(parts,big,small){const R=70,C=2*Math.PI*R,tot=parts.reduce((s,x)=>s+x.v,0)||1;let off=0;
+  const segs=parts.map(x=>{const len=x.v/tot*C,s=`<circle r="${R}" cx="90" cy="90" fill="none" stroke="${x.c}" stroke-width="22" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 90 90)"><title>${esc(x.l)}: ${x.v}</title></circle>`;off+=len;return s}).join('');
+  return `<svg viewBox="0 0 180 180" width="190" height="190" class="donut"><circle r="${R}" cx="90" cy="90" fill="none" stroke="var(--soft)" stroke-width="22"/>${segs}<text x="90" y="92" text-anchor="middle" font-size="30" font-weight="750" fill="var(--ink)">${big}</text><text x="90" y="110" text-anchor="middle" font-size="10.5" fill="var(--mut)" letter-spacing=".5">${small}</text></svg>`}
+function cbar(v,mx,c,l){return `<div class="cb"><i style="width:${Math.max(1.5,v/mx*100)}%;background:${c}"></i><span>${l}</span></div>`}
+function budgetChart(rows){const g=groupRows(rows,'dept'),mx=Math.max(1,...g.map(x=>x.a.approved));
+  return `<div class="legend"><span><b style="background:#94a3b8"></b>Approved</span><span><b style="background:#2563eb"></b>Utilised</span><span><b style="background:#16a34a"></b>Saved</span></div>`+
+   g.map(x=>`<div class="cg"><div class="cl">${esc(x.k)}</div><div>${cbar(x.a.approved,mx,'#94a3b8',inr(x.a.approved))}${cbar(x.a.utilised,mx,'#2563eb',inr(x.a.utilised))}${cbar(x.a.frozenAmt+x.a.hireSave,mx,'#16a34a',inr(x.a.frozenAmt+x.a.hireSave))}</div></div>`).join('')}
+function waterfall(T){const tot=T.frozenAmt+T.hireSave,mx=Math.max(tot,T.outSpend,1);
+  const r=(l,v,c,sign)=>`<div class="wf"><span>${l}</span>${cbar(v,mx,c,sign+inr(v))}</div>`;
+  return `<div class="wfw">${r('Saved by freeze',T.frozenAmt,'#2563eb','+')}${r('Saved on hires',T.hireSave,'#0d9488','+')}${r('Out-of-AOP spend',T.outSpend,'#e11d48','−')}${r('Net saving',Math.max(0,tot-T.outSpend),'#16a34a','')}</div>`}
+function chartsRow(rows,p,a){
+  const L=(c,l,v)=>`<div class="lg"><b style="background:${c}"></b><span>${l}</span><em>${v} · ${pc(v,a.plan)}%</em></div>`;
+  return `<div class="grid2"><div class="card"><h3 class="ct">Where every position stands</h3><div class="dn">${donut([{v:a.joined,c:'#16a34a',l:'Joined'},{v:a.open,c:'#2563eb',l:'In pipeline'},{v:a.frozen,c:'#f59e0b',l:'Frozen'}],a.plan,'AOP POSITIONS')}<div>${L('#16a34a','Joined',a.joined)}${L('#2563eb','In pipeline',a.open)}${L('#f59e0b','Frozen (on hold)',a.frozen)}</div></div></div>
+  ${p.money?`<div class="card"><h3 class="ct">Budget by department</h3>${budgetChart(rows)}</div>`:`<div class="card"><h3 class="ct">Fill rate by department</h3>${groupRows(rows,'dept').map(x=>`<div class="cg"><div class="cl">${esc(x.k)}</div>${cbar(x.a.joined,Math.max(1,x.a.netPlan),'#2563eb',x.a.joined+' of '+x.a.netPlan)}</div>`).join('')}</div>`}</div>`}
+function heroPreview(rows,p,a){const hv=$('hv');if(!hv)return;const g=groupRows(rows,'dept');
+  if(p.money){const tot=a.frozenAmt+a.hireSave,mx=Math.max(1,...g.map(x=>x.a.frozenAmt+x.a.hireSave)),cols=['#7dd3fc','#c4b5fd','#fcd34d','#86efac'];
+    hv.innerHTML=`<div class="hvc"><div class="hvt">Total saved</div><div class="hvb">${inr(tot)}</div><div class="hvs">${inr(tot-a.outSpend)} net after out-of-AOP hiring</div>${g.map((x,i)=>`<div class="hvr"><span>${esc(x.k)}</span><div class="hvbar"><i style="width:${Math.max(4,(x.a.frozenAmt+x.a.hireSave)/mx*100)}%;background:${cols[i%4]}"></i></div><em>${inr(x.a.frozenAmt+x.a.hireSave)}</em></div>`).join('')}</div>`}
+  else hv.innerHTML=`<div class="hvc"><div class="hvt">Fill rate</div><div class="hvb">${pc(a.joined,a.netPlan)}%</div><div class="hvs">${a.joined} of ${a.netPlan} net planned positions joined</div></div>`}
 function vOverview(rows,p){
   const a=agg(rows),g=groupRows(rows,'dept');
   const kp=(l,v,n)=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="n">${n||''}</div></div>`;
@@ -364,6 +438,7 @@ function vOverview(rows,p){
   if(a.hold)ins.push(`<b>${a.hold}</b> positions are on hold${p.money?` (worth ${inr(a.holdAmt)}) — candidates for freeze or release`:''}.`);
   const top=[...g].sort((x,y)=>(pc(y.a.joined,y.a.netPlan))-(pc(x.a.joined,x.a.netPlan)));
   if(top.length>1)ins.push(`Fill rate ranges from <b>${pc(top.at(-1).a.joined,top.at(-1).a.netPlan)}%</b> (${esc(top.at(-1).k)}) to <b>${pc(top[0].a.joined,top[0].a.netPlan)}%</b> (${esc(top[0].k)}).`);
+  h+=chartsRow(rows,p,a);
   if(ins.length)h+=`<h2>Highlights</h2><div class="card"><ul class="ins" style="margin:0;padding-left:18px">${ins.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
   h+=`<h2>Department-wise summary</h2>`+deptCards(rows,p);
   if(p.money)h+=`<h2>Savings by department</h2>`+vSavings(rows,p);
@@ -450,7 +525,8 @@ function vAdmin(){
 function heroStats(rows,p){
   const el=$('hstats');if(!el)return;if(!p||!rows.length){el.innerHTML='';return}
   const a=agg(rows),c=(v,l)=>`<div class="hs"><b>${v}</b><span>${l}</span></div>`;
-  el.innerHTML=c(a.plan,'Planned positions')+c(a.joined,'Joined')+c(pc(a.joined,a.netPlan)+'%','Fill rate')+(p.money?c(inr(a.approved),'Approved budget')+c(inr(a.frozenAmt+a.hireSave),'Total saved'):c(a.open+a.hold,'Open requisitions'))}
+  el.innerHTML=c(a.plan,'Planned positions')+c(a.joined,'Joined')+c(pc(a.joined,a.netPlan)+'%','Fill rate')+(p.money?c(inr(a.approved),'Approved budget')+c(inr(a.frozenAmt+a.hireSave),'Total saved'):c(a.open+a.hold,'Open requisitions'));
+  heroPreview(rows,p,a)}
 
 /* ---------- render ---------- */
 const TABS=[['overview','Overview'],['plan','Plan vs Actual'],['budget','Budget'],['freeze','Hiring Freeze'],['tracker','Tracker'],['admin','Admin']];
@@ -462,7 +538,7 @@ function render(){
   if(p)who=`<span class="badge">${esc(ROLE_LABEL[p.role])}${p.e.name?' · '+esc(p.e.name):p.e.dept?' · '+esc(p.e.dept):''}</span>`;
   let vs='';
   if(S.owner)vs=`<select data-act="viewas" title="Preview what a role sees"><option value="">View as: myself (admin)</option>${['bh','hrbp','recruiter'].map(r=>`<option value="${r}" ${S.viewAs?.role===r&&!S.viewAs.name&&!S.viewAs.dept?'selected':''}>${ROLE_LABEL[r]}</option>`).join('')}${[...new Set(S.rows.map(r=>r.hrbp).filter(Boolean))].map(n=>`<option value="hrbp:${esc(n)}" ${S.viewAs?.role==='hrbp'&&S.viewAs.name===n?'selected':''}>HRBP · ${esc(n)}</option>`).join('')}</select>`;
-  hdr.innerHTML=`${vs}${S.session?'<button data-act="signout">Sign out</button>':'<button data-act="showlogin">Admin sign in</button>'}${who}${live}<span class="badge">👁 View only</span>`;
+  hdr.innerHTML=`${vs}<button data-act="theme" title="Light / dark">◐</button>${S.session?'<button data-act="signout">Sign out</button>':'<button data-act="showlogin">Admin sign in</button>'}${who}${live}<span class="badge">👁 View only</span>`;
   $('sub').textContent='FY plan · '+(S.updatedAt?'updated '+new Date(S.updatedAt).toLocaleString():'view-only for HR, Finance and business leaders');
   const main=$('main'),nav=$('nav');
   if(!S.session&&sb&&S.showLogin){signInView();return}
@@ -477,6 +553,8 @@ function render(){
   if(!rows.length&&S.tab!=='admin')h+='<div class="empty">No requisitions match your access scope.</div>';
   else h+={overview:vOverview,plan:vPlan,budget:vBudget,freeze:vFreeze,tracker:vTracker,admin:vAdmin}[S.tab](rows,p);
   main.innerHTML=h;
+  if(rows.length){main.className=S.fresh?'anim':'';S.fresh=false}
+  afterRender();
   if(keepQ){const q=$('q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
   if(S.tab==='admin')wireAdmin();
 }
@@ -526,7 +604,8 @@ function collect(){const r={...S.editing};document.querySelectorAll('#modal [dat
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT')return;const a=b.dataset.act;
-  if(a==='mcancel')closeModal();
+  if(a==='theme'){toggleTheme()}
+  else if(a==='mcancel')closeModal();
   else if(a==='mok'){const f=S.okFn;closeModal();f&&f()}
   else if(a==='edit')editBox(b.dataset.id);
   else if(a==='add')editBox(null);
@@ -544,7 +623,7 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.dataset.act==='viewas'){const v=t.value;if(!v)S.viewAs=null;else{const[r,n]=v.split(':');S.viewAs={role:r,name:n||'',dept:''}}render()}
 });
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.f.q=e.target.value;render()}});
-function route(){const h=location.hash.slice(1);if(TABS.find(t=>t[0]===h))S.tab=h;render()}
+function route(){S.fresh=true;const h=location.hash.slice(1);if(TABS.find(t=>t[0]===h))S.tab=h;render()}
 window.addEventListener('hashchange',route);
 route();init();
 </script>
