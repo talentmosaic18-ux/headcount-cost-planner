@@ -251,7 +251,7 @@ footer.site{background:linear-gradient(120deg,#050d28,#0c1f5c)}
 <main id="main"><div class="empty">Loading…</div></main>
 <div class="sec-title" id="how"><div class="k">Guide</div><h2>How to read this planner</h2><p>Plain definitions so HR and Finance mean the same thing by every number.</p></div>
 <section class="info"><div class="grid3">
-  <div class="ic2"><h3>Plan &amp; headcount</h3><ul><li><b>AOP plan</b>: New, Replacement and transfer positions in the annual plan.</li><li><b>Net plan</b>: plan minus frozen positions.</li><li><b>Actual</b>: positions with status “Joined”.</li><li><b>Out of AOP</b>: requests raised outside the plan, tracked separately.</li></ul></div>
+  <div class="ic2"><h3>Plan &amp; headcount</h3><ul><li><b>AOP plan</b>: New, Replacement, transfer and “AOP approved” positions.</li><li><b>Net plan</b>: plan minus frozen positions.</li><li><b>Actual</b>: positions with status “Joined”.</li><li><b>Out of AOP</b>: requests marked “Out of AOP – Not approved”, tracked separately.</li></ul></div>
   <div class="ic2"><h3>Budget &amp; cost</h3><ul><li><b>Approved</b>: annual CTC approved for AOP positions.</li><li><b>Utilised</b>: actual CTC of people who joined.</li><li><b>Saved on hires</b>: approved minus actual CTC.</li></ul></div>
   <div class="ic2"><h3>Freeze &amp; savings</h3><ul><li><b>Frozen</b>: AOP positions with status “On hold”; the approved budget counts as saved.</li><li><b>Total saved</b>: freeze savings plus savings on hires.</li></ul></div>
 </div></section>
@@ -266,7 +266,7 @@ const CFG = window.PLANNER_CONFIG || {
 };
 const MONTHS=['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
 const STATUSES=['Joined','Offered','Interview stage','Sourcing','Yet to offer','On Hold'];
-const TYPES=['New','Replacement','EEdge to TVSTS','Out of AOP','Out of AOP - Not approved'];
+const TYPES=['New','Replacement','EEdge to TVSTS','AOP approved','Out of AOP - Not approved'];
 const GROUPS={dept:'Department',loc:'Location',hrbp:'HRBP'};
 const ROLE_LABEL={owner:'Owner / Admin',bh:'Business Head',hrbp:'HRBP',recruiter:'Recruiter'};
 
